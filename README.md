@@ -87,6 +87,17 @@ Docker 一键运行：
 docker compose up --build
 ```
 
+如果 Docker Hub 不可达（如国内网络），可用镜像源参数化构建，无需改任何文件：
+
+```bash
+BASE_IMAGE=docker.m.daocloud.io/library/python:3.12-slim \
+PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
+docker compose up --build
+```
+
+API 容器会复用宿主机 Hugging Face 模型缓存
+（`${HF_HOME:-~/.cache/huggingface}`），避免每次重建都重新下载 MiniLM。
+
 本地开发模式（两终端）：
 
 ```bash

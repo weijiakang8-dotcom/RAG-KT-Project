@@ -53,6 +53,7 @@ def test_run_seed_protocol_fields(synthetic_assist_csv, tmp_path, monkeypatch):
         / "results"
         / "ASSIST2009"
         / "dkt"
+        / "quick"
         / "ratio_1"
         / "run_seed_7.json"
     )

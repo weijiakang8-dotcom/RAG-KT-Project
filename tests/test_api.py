@@ -29,7 +29,8 @@ def trained_synthetic(tmp_path, synthetic_assist_csv, monkeypatch):
     run_experiment(
         RunConfig(
             model_name="dkt",
-            quick=True,
+            quick=False,
+            epochs=1,
             device="cpu",
             results_root="experiments/results",
             checkpoint_root="experiments/checkpoints",
