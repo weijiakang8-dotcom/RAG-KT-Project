@@ -20,6 +20,7 @@ def test_dkt_train_quick_smoke(synthetic_assist_csv, tmp_path, monkeypatch):
     assert rc == 0
 
     results_dir = tmp_path / "experiments" / "results" / "ASSIST2009" / "dkt"
+    results_dir = results_dir / "ratio_1"
     run_files = sorted(results_dir.glob("run_seed_*.json"))
     assert len(run_files) == 1
     result = json.loads(run_files[0].read_text())

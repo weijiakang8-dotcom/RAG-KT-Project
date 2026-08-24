@@ -1,0 +1,3412 @@
+[
+  {
+    "skill_id": 0,
+    "skill_name": "Absolute Value",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7985
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7979
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7948
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.7886
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.7819
+      }
+    ]
+  },
+  {
+    "skill_id": 1,
+    "skill_name": "Addition Whole Numbers",
+    "top5": [
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.9209
+      },
+      {
+        "skill_id": 3,
+        "skill_name": "Addition and Subtraction Integers",
+        "similarity": 0.8495
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.846
+      },
+      {
+        "skill_id": 96,
+        "skill_name": "Subtraction Whole Numbers",
+        "similarity": 0.8284
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.8255
+      }
+    ]
+  },
+  {
+    "skill_id": 2,
+    "skill_name": "Addition and Subtraction Fractions",
+    "top5": [
+      {
+        "skill_id": 3,
+        "skill_name": "Addition and Subtraction Integers",
+        "similarity": 0.9227
+      },
+      {
+        "skill_id": 4,
+        "skill_name": "Addition and Subtraction Positive Decimals",
+        "similarity": 0.9007
+      },
+      {
+        "skill_id": 96,
+        "skill_name": "Subtraction Whole Numbers",
+        "similarity": 0.8769
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8731
+      },
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.8523
+      }
+    ]
+  },
+  {
+    "skill_id": 3,
+    "skill_name": "Addition and Subtraction Integers",
+    "top5": [
+      {
+        "skill_id": 2,
+        "skill_name": "Addition and Subtraction Fractions",
+        "similarity": 0.9227
+      },
+      {
+        "skill_id": 4,
+        "skill_name": "Addition and Subtraction Positive Decimals",
+        "similarity": 0.9098
+      },
+      {
+        "skill_id": 96,
+        "skill_name": "Subtraction Whole Numbers",
+        "similarity": 0.9035
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.8533
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.8495
+      }
+    ]
+  },
+  {
+    "skill_id": 4,
+    "skill_name": "Addition and Subtraction Positive Decimals",
+    "top5": [
+      {
+        "skill_id": 3,
+        "skill_name": "Addition and Subtraction Integers",
+        "similarity": 0.9098
+      },
+      {
+        "skill_id": 2,
+        "skill_name": "Addition and Subtraction Fractions",
+        "similarity": 0.9007
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.8776
+      },
+      {
+        "skill_id": 96,
+        "skill_name": "Subtraction Whole Numbers",
+        "similarity": 0.8557
+      },
+      {
+        "skill_id": 62,
+        "skill_name": "Ordering Positive Decimals",
+        "similarity": 0.8199
+      }
+    ]
+  },
+  {
+    "skill_id": 5,
+    "skill_name": "Algebraic Simplification",
+    "top5": [
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8777
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8281
+      },
+      {
+        "skill_id": 88,
+        "skill_name": "Simplifying Expressions positive exponents",
+        "similarity": 0.825
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.8104
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.8057
+      }
+    ]
+  },
+  {
+    "skill_id": 6,
+    "skill_name": "Algebraic Solving",
+    "top5": [
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.9407
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.8954
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.8866
+      },
+      {
+        "skill_id": 5,
+        "skill_name": "Algebraic Simplification",
+        "similarity": 0.8777
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8638
+      }
+    ]
+  },
+  {
+    "skill_id": 7,
+    "skill_name": "Angles - Obtuse, Acute, and Right",
+    "top5": [
+      {
+        "skill_id": 8,
+        "skill_name": "Angles on Parallel Lines Cut by a Transversal",
+        "similarity": 0.7867
+      },
+      {
+        "skill_id": 44,
+        "skill_name": "Interior Angles Triangle",
+        "similarity": 0.7858
+      },
+      {
+        "skill_id": 20,
+        "skill_name": "Complementary and Supplementary Angles",
+        "similarity": 0.7835
+      },
+      {
+        "skill_id": 43,
+        "skill_name": "Interior Angles Figures with More than 3 Sides",
+        "similarity": 0.7807
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.7362
+      }
+    ]
+  },
+  {
+    "skill_id": 8,
+    "skill_name": "Angles on Parallel Lines Cut by a Transversal",
+    "top5": [
+      {
+        "skill_id": 20,
+        "skill_name": "Complementary and Supplementary Angles",
+        "similarity": 0.8019
+      },
+      {
+        "skill_id": 7,
+        "skill_name": "Angles - Obtuse, Acute, and Right",
+        "similarity": 0.7867
+      },
+      {
+        "skill_id": 43,
+        "skill_name": "Interior Angles Figures with More than 3 Sides",
+        "similarity": 0.7485
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.7258
+      },
+      {
+        "skill_id": 44,
+        "skill_name": "Interior Angles Triangle",
+        "similarity": 0.7169
+      }
+    ]
+  },
+  {
+    "skill_id": 9,
+    "skill_name": "Area Circle",
+    "top5": [
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.8274
+      },
+      {
+        "skill_id": 19,
+        "skill_name": "Circumference",
+        "similarity": 0.8205
+      },
+      {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "similarity": 0.8037
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.8008
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7952
+      }
+    ]
+  },
+  {
+    "skill_id": 10,
+    "skill_name": "Area Irregular Figure",
+    "top5": [
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7871
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7817
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.7534
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7393
+      },
+      {
+        "skill_id": 13,
+        "skill_name": "Area Trapezoid",
+        "similarity": 0.7221
+      }
+    ]
+  },
+  {
+    "skill_id": 11,
+    "skill_name": "Area Parallelogram",
+    "top5": [
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.7648
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.741
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.721
+      },
+      {
+        "skill_id": 10,
+        "skill_name": "Area Irregular Figure",
+        "similarity": 0.7162
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7148
+      }
+    ]
+  },
+  {
+    "skill_id": 12,
+    "skill_name": "Area Rectangle",
+    "top5": [
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.8008
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.7915
+      },
+      {
+        "skill_id": 98,
+        "skill_name": "Surface Area Rectangular Prism",
+        "similarity": 0.7908
+      },
+      {
+        "skill_id": 10,
+        "skill_name": "Area Irregular Figure",
+        "similarity": 0.7817
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7544
+      }
+    ]
+  },
+  {
+    "skill_id": 13,
+    "skill_name": "Area Trapezoid",
+    "top5": [
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7356
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.7286
+      },
+      {
+        "skill_id": 10,
+        "skill_name": "Area Irregular Figure",
+        "similarity": 0.7221
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7217
+      },
+      {
+        "skill_id": 11,
+        "skill_name": "Area Parallelogram",
+        "similarity": 0.7074
+      }
+    ]
+  },
+  {
+    "skill_id": 14,
+    "skill_name": "Area Triangle",
+    "top5": [
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.8274
+      },
+      {
+        "skill_id": 44,
+        "skill_name": "Interior Angles Triangle",
+        "similarity": 0.8006
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7915
+      },
+      {
+        "skill_id": 75,
+        "skill_name": "Pythagorean Theorem",
+        "similarity": 0.7726
+      },
+      {
+        "skill_id": 11,
+        "skill_name": "Area Parallelogram",
+        "similarity": 0.7648
+      }
+    ]
+  },
+  {
+    "skill_id": 15,
+    "skill_name": "Box and Whisker",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7211
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7192
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.6969
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.6843
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.6802
+      }
+    ]
+  },
+  {
+    "skill_id": 16,
+    "skill_name": "Calculations with Similar Figures",
+    "top5": [
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8507
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8482
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.8357
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.8338
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.8273
+      }
+    ]
+  },
+  {
+    "skill_id": 17,
+    "skill_name": "Choose an Equation from Given Information",
+    "top5": [
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.863
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8583
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.8546
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8476
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.8016
+      }
+    ]
+  },
+  {
+    "skill_id": 18,
+    "skill_name": "Circle Graph",
+    "top5": [
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.8037
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.7446
+      },
+      {
+        "skill_id": 107,
+        "skill_name": "Write Linear Equation from Graph",
+        "similarity": 0.7253
+      },
+      {
+        "skill_id": 19,
+        "skill_name": "Circumference",
+        "similarity": 0.7225
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7109
+      }
+    ]
+  },
+  {
+    "skill_id": 19,
+    "skill_name": "Circumference",
+    "top5": [
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.8205
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.7986
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7984
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.7554
+      },
+      {
+        "skill_id": 74,
+        "skill_name": "Proportion",
+        "similarity": 0.7548
+      }
+    ]
+  },
+  {
+    "skill_id": 20,
+    "skill_name": "Complementary and Supplementary Angles",
+    "top5": [
+      {
+        "skill_id": 8,
+        "skill_name": "Angles on Parallel Lines Cut by a Transversal",
+        "similarity": 0.8019
+      },
+      {
+        "skill_id": 7,
+        "skill_name": "Angles - Obtuse, Acute, and Right",
+        "similarity": 0.7835
+      },
+      {
+        "skill_id": 43,
+        "skill_name": "Interior Angles Figures with More than 3 Sides",
+        "similarity": 0.7419
+      },
+      {
+        "skill_id": 44,
+        "skill_name": "Interior Angles Triangle",
+        "similarity": 0.7087
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.645
+      }
+    ]
+  },
+  {
+    "skill_id": 21,
+    "skill_name": "Computation with Real Numbers",
+    "top5": [
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.8339
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8217
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.8128
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.7986
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.7981
+      }
+    ]
+  },
+  {
+    "skill_id": 22,
+    "skill_name": "Congruence",
+    "top5": [
+      {
+        "skill_id": 27,
+        "skill_name": "Divisibility Rules",
+        "similarity": 0.7286
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.7186
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6928
+      },
+      {
+        "skill_id": 51,
+        "skill_name": "Mode",
+        "similarity": 0.6854
+      },
+      {
+        "skill_id": 71,
+        "skill_name": "Prime Number",
+        "similarity": 0.674
+      }
+    ]
+  },
+  {
+    "skill_id": 23,
+    "skill_name": "Conversion of Fraction Decimals Percents",
+    "top5": [
+      {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "similarity": 0.8453
+      },
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.8438
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8277
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.8217
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.8148
+      }
+    ]
+  },
+  {
+    "skill_id": 24,
+    "skill_name": "Counting Methods",
+    "top5": [
+      {
+        "skill_id": 33,
+        "skill_name": "Estimation",
+        "similarity": 0.6986
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6925
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.6853
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.6843
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.6808
+      }
+    ]
+  },
+  {
+    "skill_id": 25,
+    "skill_name": "D.4.8-understanding-concept-of-probabilities",
+    "top5": [
+      {
+        "skill_id": 73,
+        "skill_name": "Probability of a Single Event",
+        "similarity": 0.854
+      },
+      {
+        "skill_id": 72,
+        "skill_name": "Probability of Two Distinct Events",
+        "similarity": 0.8144
+      },
+      {
+        "skill_id": 33,
+        "skill_name": "Estimation",
+        "similarity": 0.6744
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.6595
+      },
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.6566
+      }
+    ]
+  },
+  {
+    "skill_id": 26,
+    "skill_name": "Distributive Property",
+    "top5": [
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7763
+      },
+      {
+        "skill_id": 27,
+        "skill_name": "Divisibility Rules",
+        "similarity": 0.7727
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7683
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7669
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.7475
+      }
+    ]
+  },
+  {
+    "skill_id": 27,
+    "skill_name": "Divisibility Rules",
+    "top5": [
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.8219
+      },
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.7947
+      },
+      {
+        "skill_id": 26,
+        "skill_name": "Distributive Property",
+        "similarity": 0.7727
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.7696
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7577
+      }
+    ]
+  },
+  {
+    "skill_id": 28,
+    "skill_name": "Division Fractions",
+    "top5": [
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.937
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.9144
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.8897
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.8738
+      },
+      {
+        "skill_id": 32,
+        "skill_name": "Equivalent Fractions",
+        "similarity": 0.8717
+      }
+    ]
+  },
+  {
+    "skill_id": 29,
+    "skill_name": "Effect of Changing Dimensions of a Shape Prportionally",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7277
+      },
+      {
+        "skill_id": 19,
+        "skill_name": "Circumference",
+        "similarity": 0.7191
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7022
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.687
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.6808
+      }
+    ]
+  },
+  {
+    "skill_id": 30,
+    "skill_name": "Equation Solving More Than Two Steps",
+    "top5": [
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.9859
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8954
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.895
+      },
+      {
+        "skill_id": 17,
+        "skill_name": "Choose an Equation from Given Information",
+        "similarity": 0.863
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8297
+      }
+    ]
+  },
+  {
+    "skill_id": 31,
+    "skill_name": "Equation Solving Two or Fewer Steps",
+    "top5": [
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.9859
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8952
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8866
+      },
+      {
+        "skill_id": 17,
+        "skill_name": "Choose an Equation from Given Information",
+        "similarity": 0.8546
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8178
+      }
+    ]
+  },
+  {
+    "skill_id": 32,
+    "skill_name": "Equivalent Fractions",
+    "top5": [
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.8777
+      },
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.8717
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8679
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.8197
+      },
+      {
+        "skill_id": 2,
+        "skill_name": "Addition and Subtraction Fractions",
+        "similarity": 0.8119
+      }
+    ]
+  },
+  {
+    "skill_id": 33,
+    "skill_name": "Estimation",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7885
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.784
+      },
+      {
+        "skill_id": 48,
+        "skill_name": "Mean",
+        "similarity": 0.7674
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.7606
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7557
+      }
+    ]
+  },
+  {
+    "skill_id": 34,
+    "skill_name": "Exponents",
+    "top5": [
+      {
+        "skill_id": 88,
+        "skill_name": "Simplifying Expressions positive exponents",
+        "similarity": 0.8631
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7916
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.7806
+      },
+      {
+        "skill_id": 21,
+        "skill_name": "Computation with Real Numbers",
+        "similarity": 0.7794
+      },
+      {
+        "skill_id": 94,
+        "skill_name": "Square Root",
+        "similarity": 0.7739
+      }
+    ]
+  },
+  {
+    "skill_id": 35,
+    "skill_name": "Finding Percents",
+    "top5": [
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.9717
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.9237
+      },
+      {
+        "skill_id": 66,
+        "skill_name": "Percent Discount",
+        "similarity": 0.8507
+      },
+      {
+        "skill_id": 23,
+        "skill_name": "Conversion of Fraction Decimals Percents",
+        "similarity": 0.8453
+      },
+      {
+        "skill_id": 74,
+        "skill_name": "Proportion",
+        "similarity": 0.8101
+      }
+    ]
+  },
+  {
+    "skill_id": 36,
+    "skill_name": "Finding Slope From Equation",
+    "top5": [
+      {
+        "skill_id": 37,
+        "skill_name": "Finding Slope From Situation",
+        "similarity": 0.9594
+      },
+      {
+        "skill_id": 89,
+        "skill_name": "Slope",
+        "similarity": 0.9265
+      },
+      {
+        "skill_id": 38,
+        "skill_name": "Finding Slope from Ordered Pairs",
+        "similarity": 0.9042
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.7708
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.7512
+      }
+    ]
+  },
+  {
+    "skill_id": 37,
+    "skill_name": "Finding Slope From Situation",
+    "top5": [
+      {
+        "skill_id": 36,
+        "skill_name": "Finding Slope From Equation",
+        "similarity": 0.9594
+      },
+      {
+        "skill_id": 89,
+        "skill_name": "Slope",
+        "similarity": 0.9457
+      },
+      {
+        "skill_id": 38,
+        "skill_name": "Finding Slope from Ordered Pairs",
+        "similarity": 0.9005
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7596
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.7539
+      }
+    ]
+  },
+  {
+    "skill_id": 38,
+    "skill_name": "Finding Slope from Ordered Pairs",
+    "top5": [
+      {
+        "skill_id": 36,
+        "skill_name": "Finding Slope From Equation",
+        "similarity": 0.9042
+      },
+      {
+        "skill_id": 37,
+        "skill_name": "Finding Slope From Situation",
+        "similarity": 0.9005
+      },
+      {
+        "skill_id": 89,
+        "skill_name": "Slope",
+        "similarity": 0.8778
+      },
+      {
+        "skill_id": 108,
+        "skill_name": "Write Linear Equation from Ordered Pairs",
+        "similarity": 0.7616
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.7127
+      }
+    ]
+  },
+  {
+    "skill_id": 39,
+    "skill_name": "Fraction Of",
+    "top5": [
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.9144
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.903
+      },
+      {
+        "skill_id": 32,
+        "skill_name": "Equivalent Fractions",
+        "similarity": 0.8777
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.874
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.8351
+      }
+    ]
+  },
+  {
+    "skill_id": 40,
+    "skill_name": "Greatest Common Factor",
+    "top5": [
+      {
+        "skill_id": 70,
+        "skill_name": "Polynomial Factors",
+        "similarity": 0.7875
+      },
+      {
+        "skill_id": 85,
+        "skill_name": "Scale Factor",
+        "similarity": 0.7804
+      },
+      {
+        "skill_id": 46,
+        "skill_name": "Least Common Multiple",
+        "similarity": 0.7696
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.6971
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.6928
+      }
+    ]
+  },
+  {
+    "skill_id": 41,
+    "skill_name": "Histogram as Table or Graph",
+    "top5": [
+      {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "similarity": 0.6879
+      },
+      {
+        "skill_id": 99,
+        "skill_name": "Table",
+        "similarity": 0.6749
+      },
+      {
+        "skill_id": 86,
+        "skill_name": "Scatter Plot",
+        "similarity": 0.6498
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6358
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.6102
+      }
+    ]
+  },
+  {
+    "skill_id": 42,
+    "skill_name": "Intercept",
+    "top5": [
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.7258
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.6809
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.6754
+      },
+      {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "similarity": 0.6727
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.6675
+      }
+    ]
+  },
+  {
+    "skill_id": 43,
+    "skill_name": "Interior Angles Figures with More than 3 Sides",
+    "top5": [
+      {
+        "skill_id": 44,
+        "skill_name": "Interior Angles Triangle",
+        "similarity": 0.8676
+      },
+      {
+        "skill_id": 7,
+        "skill_name": "Angles - Obtuse, Acute, and Right",
+        "similarity": 0.7807
+      },
+      {
+        "skill_id": 8,
+        "skill_name": "Angles on Parallel Lines Cut by a Transversal",
+        "similarity": 0.7485
+      },
+      {
+        "skill_id": 20,
+        "skill_name": "Complementary and Supplementary Angles",
+        "similarity": 0.7419
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.7141
+      }
+    ]
+  },
+  {
+    "skill_id": 44,
+    "skill_name": "Interior Angles Triangle",
+    "top5": [
+      {
+        "skill_id": 43,
+        "skill_name": "Interior Angles Figures with More than 3 Sides",
+        "similarity": 0.8676
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.8006
+      },
+      {
+        "skill_id": 7,
+        "skill_name": "Angles - Obtuse, Acute, and Right",
+        "similarity": 0.7858
+      },
+      {
+        "skill_id": 75,
+        "skill_name": "Pythagorean Theorem",
+        "similarity": 0.7186
+      },
+      {
+        "skill_id": 8,
+        "skill_name": "Angles on Parallel Lines Cut by a Transversal",
+        "similarity": 0.7169
+      }
+    ]
+  },
+  {
+    "skill_id": 45,
+    "skill_name": "Interpreting Coordinate Graphs",
+    "top5": [
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.6976
+      },
+      {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "similarity": 0.6854
+      },
+      {
+        "skill_id": 107,
+        "skill_name": "Write Linear Equation from Graph",
+        "similarity": 0.659
+      },
+      {
+        "skill_id": 86,
+        "skill_name": "Scatter Plot",
+        "similarity": 0.6567
+      },
+      {
+        "skill_id": 37,
+        "skill_name": "Finding Slope From Situation",
+        "similarity": 0.6475
+      }
+    ]
+  },
+  {
+    "skill_id": 46,
+    "skill_name": "Least Common Multiple",
+    "top5": [
+      {
+        "skill_id": 40,
+        "skill_name": "Greatest Common Factor",
+        "similarity": 0.7696
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7501
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7276
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.7266
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.721
+      }
+    ]
+  },
+  {
+    "skill_id": 47,
+    "skill_name": "Linear Equations",
+    "top5": [
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.9354
+      },
+      {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "similarity": 0.8988
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.8567
+      },
+      {
+        "skill_id": 108,
+        "skill_name": "Write Linear Equation from Ordered Pairs",
+        "similarity": 0.852
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8359
+      }
+    ]
+  },
+  {
+    "skill_id": 48,
+    "skill_name": "Mean",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.794
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.778
+      },
+      {
+        "skill_id": 49,
+        "skill_name": "Median",
+        "similarity": 0.7763
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.7763
+      },
+      {
+        "skill_id": 33,
+        "skill_name": "Estimation",
+        "similarity": 0.7674
+      }
+    ]
+  },
+  {
+    "skill_id": 49,
+    "skill_name": "Median",
+    "top5": [
+      {
+        "skill_id": 50,
+        "skill_name": "Midpoint",
+        "similarity": 0.7993
+      },
+      {
+        "skill_id": 48,
+        "skill_name": "Mean",
+        "similarity": 0.7763
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.771
+      },
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.7374
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7359
+      }
+    ]
+  },
+  {
+    "skill_id": 50,
+    "skill_name": "Midpoint",
+    "top5": [
+      {
+        "skill_id": 49,
+        "skill_name": "Median",
+        "similarity": 0.7993
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.7754
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7408
+      },
+      {
+        "skill_id": 48,
+        "skill_name": "Mean",
+        "similarity": 0.7174
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.7168
+      }
+    ]
+  },
+  {
+    "skill_id": 51,
+    "skill_name": "Mode",
+    "top5": [
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7449
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.7358
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7306
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.7276
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.7264
+      }
+    ]
+  },
+  {
+    "skill_id": 52,
+    "skill_name": "Multiplication Fractions",
+    "top5": [
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.937
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.903
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.8931
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.8908
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.8834
+      }
+    ]
+  },
+  {
+    "skill_id": 53,
+    "skill_name": "Multiplication Whole Numbers",
+    "top5": [
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.9209
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.9126
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8834
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.873
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.8453
+      }
+    ]
+  },
+  {
+    "skill_id": 54,
+    "skill_name": "Multiplication and Division Integers",
+    "top5": [
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.9151
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.9126
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8931
+      },
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.8738
+      },
+      {
+        "skill_id": 3,
+        "skill_name": "Addition and Subtraction Integers",
+        "similarity": 0.8533
+      }
+    ]
+  },
+  {
+    "skill_id": 55,
+    "skill_name": "Multiplication and Division Positive Decimals",
+    "top5": [
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.9151
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8908
+      },
+      {
+        "skill_id": 4,
+        "skill_name": "Addition and Subtraction Positive Decimals",
+        "similarity": 0.8776
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.873
+      },
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.8651
+      }
+    ]
+  },
+  {
+    "skill_id": 56,
+    "skill_name": "Nets of 3D Figures",
+    "top5": [
+      {
+        "skill_id": 43,
+        "skill_name": "Interior Angles Figures with More than 3 Sides",
+        "similarity": 0.6568
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6477
+      },
+      {
+        "skill_id": 103,
+        "skill_name": "Venn Diagram",
+        "similarity": 0.6437
+      },
+      {
+        "skill_id": 106,
+        "skill_name": "Volume Sphere",
+        "similarity": 0.6283
+      },
+      {
+        "skill_id": 29,
+        "skill_name": "Effect of Changing Dimensions of a Shape Prportionally",
+        "similarity": 0.6158
+      }
+    ]
+  },
+  {
+    "skill_id": 57,
+    "skill_name": "Number Line",
+    "top5": [
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.7816
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.7797
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.776
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.7727
+      },
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.7711
+      }
+    ]
+  },
+  {
+    "skill_id": 58,
+    "skill_name": "Order of Operations +,-,/,* () positive reals",
+    "top5": [
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.8601
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.8596
+      },
+      {
+        "skill_id": 62,
+        "skill_name": "Ordering Positive Decimals",
+        "similarity": 0.7892
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.7696
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.7625
+      }
+    ]
+  },
+  {
+    "skill_id": 59,
+    "skill_name": "Order of Operations All",
+    "top5": [
+      {
+        "skill_id": 58,
+        "skill_name": "Order of Operations +,-,/,* () positive reals",
+        "similarity": 0.8596
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.8453
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.8255
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.8187
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8152
+      }
+    ]
+  },
+  {
+    "skill_id": 60,
+    "skill_name": "Ordering Fractions",
+    "top5": [
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.8897
+      },
+      {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "similarity": 0.8752
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.874
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.8674
+      },
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.8476
+      }
+    ]
+  },
+  {
+    "skill_id": 61,
+    "skill_name": "Ordering Integers",
+    "top5": [
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.8937
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.8674
+      },
+      {
+        "skill_id": 62,
+        "skill_name": "Ordering Positive Decimals",
+        "similarity": 0.8412
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.8286
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.8187
+      }
+    ]
+  },
+  {
+    "skill_id": 62,
+    "skill_name": "Ordering Positive Decimals",
+    "top5": [
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.856
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.8412
+      },
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.8402
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.8281
+      },
+      {
+        "skill_id": 4,
+        "skill_name": "Addition and Subtraction Positive Decimals",
+        "similarity": 0.8199
+      }
+    ]
+  },
+  {
+    "skill_id": 63,
+    "skill_name": "Ordering Real Numbers",
+    "top5": [
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.8937
+      },
+      {
+        "skill_id": 58,
+        "skill_name": "Order of Operations +,-,/,* () positive reals",
+        "similarity": 0.8601
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.8476
+      },
+      {
+        "skill_id": 62,
+        "skill_name": "Ordering Positive Decimals",
+        "similarity": 0.8402
+      },
+      {
+        "skill_id": 21,
+        "skill_name": "Computation with Real Numbers",
+        "similarity": 0.8339
+      }
+    ]
+  },
+  {
+    "skill_id": 64,
+    "skill_name": "Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable",
+    "top5": [
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.735
+      },
+      {
+        "skill_id": 70,
+        "skill_name": "Polynomial Factors",
+        "similarity": 0.7247
+      },
+      {
+        "skill_id": 34,
+        "skill_name": "Exponents",
+        "similarity": 0.7231
+      },
+      {
+        "skill_id": 17,
+        "skill_name": "Choose an Equation from Given Information",
+        "similarity": 0.7149
+      },
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.712
+      }
+    ]
+  },
+  {
+    "skill_id": 65,
+    "skill_name": "Pattern Finding",
+    "top5": [
+      {
+        "skill_id": 80,
+        "skill_name": "Recognize Linear Pattern",
+        "similarity": 0.871
+      },
+      {
+        "skill_id": 81,
+        "skill_name": "Recognize Quadratic Pattern",
+        "similarity": 0.8268
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.798
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7866
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7839
+      }
+    ]
+  },
+  {
+    "skill_id": 66,
+    "skill_name": "Percent Discount",
+    "top5": [
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.8697
+      },
+      {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "similarity": 0.8507
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.8466
+      },
+      {
+        "skill_id": 78,
+        "skill_name": "Rate",
+        "similarity": 0.7557
+      },
+      {
+        "skill_id": 23,
+        "skill_name": "Conversion of Fraction Decimals Percents",
+        "similarity": 0.7454
+      }
+    ]
+  },
+  {
+    "skill_id": 67,
+    "skill_name": "Percent Of",
+    "top5": [
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.9468
+      },
+      {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "similarity": 0.9237
+      },
+      {
+        "skill_id": 66,
+        "skill_name": "Percent Discount",
+        "similarity": 0.8466
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.8351
+      },
+      {
+        "skill_id": 74,
+        "skill_name": "Proportion",
+        "similarity": 0.8259
+      }
+    ]
+  },
+  {
+    "skill_id": 68,
+    "skill_name": "Percents",
+    "top5": [
+      {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "similarity": 0.9717
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.9468
+      },
+      {
+        "skill_id": 66,
+        "skill_name": "Percent Discount",
+        "similarity": 0.8697
+      },
+      {
+        "skill_id": 23,
+        "skill_name": "Conversion of Fraction Decimals Percents",
+        "similarity": 0.8438
+      },
+      {
+        "skill_id": 74,
+        "skill_name": "Proportion",
+        "similarity": 0.8327
+      }
+    ]
+  },
+  {
+    "skill_id": 69,
+    "skill_name": "Perimeter of a Polygon",
+    "top5": [
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7249
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7144
+      },
+      {
+        "skill_id": 19,
+        "skill_name": "Circumference",
+        "similarity": 0.6999
+      },
+      {
+        "skill_id": 75,
+        "skill_name": "Pythagorean Theorem",
+        "similarity": 0.6917
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.6797
+      }
+    ]
+  },
+  {
+    "skill_id": 70,
+    "skill_name": "Polynomial Factors",
+    "top5": [
+      {
+        "skill_id": 85,
+        "skill_name": "Scale Factor",
+        "similarity": 0.7912
+      },
+      {
+        "skill_id": 40,
+        "skill_name": "Greatest Common Factor",
+        "similarity": 0.7875
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7505
+      },
+      {
+        "skill_id": 64,
+        "skill_name": "Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable",
+        "similarity": 0.7247
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7111
+      }
+    ]
+  },
+  {
+    "skill_id": 71,
+    "skill_name": "Prime Number",
+    "top5": [
+      {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "similarity": 0.7674
+      },
+      {
+        "skill_id": 57,
+        "skill_name": "Number Line",
+        "similarity": 0.7578
+      },
+      {
+        "skill_id": 75,
+        "skill_name": "Pythagorean Theorem",
+        "similarity": 0.7516
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7387
+      },
+      {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "similarity": 0.7379
+      }
+    ]
+  },
+  {
+    "skill_id": 72,
+    "skill_name": "Probability of Two Distinct Events",
+    "top5": [
+      {
+        "skill_id": 73,
+        "skill_name": "Probability of a Single Event",
+        "similarity": 0.9445
+      },
+      {
+        "skill_id": 25,
+        "skill_name": "D.4.8-understanding-concept-of-probabilities",
+        "similarity": 0.8144
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6579
+      },
+      {
+        "skill_id": 74,
+        "skill_name": "Proportion",
+        "similarity": 0.6246
+      },
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.6196
+      }
+    ]
+  },
+  {
+    "skill_id": 73,
+    "skill_name": "Probability of a Single Event",
+    "top5": [
+      {
+        "skill_id": 72,
+        "skill_name": "Probability of Two Distinct Events",
+        "similarity": 0.9445
+      },
+      {
+        "skill_id": 25,
+        "skill_name": "D.4.8-understanding-concept-of-probabilities",
+        "similarity": 0.854
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.685
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.6727
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.6691
+      }
+    ]
+  },
+  {
+    "skill_id": 74,
+    "skill_name": "Proportion",
+    "top5": [
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.8327
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.8287
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.8259
+      },
+      {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "similarity": 0.8101
+      },
+      {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "similarity": 0.8048
+      }
+    ]
+  },
+  {
+    "skill_id": 75,
+    "skill_name": "Pythagorean Theorem",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7854
+      },
+      {
+        "skill_id": 94,
+        "skill_name": "Square Root",
+        "similarity": 0.7819
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.7726
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7642
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7544
+      }
+    ]
+  },
+  {
+    "skill_id": 76,
+    "skill_name": "Quadratic Formula to Solve Quadratic Equation",
+    "top5": [
+      {
+        "skill_id": 81,
+        "skill_name": "Recognize Quadratic Pattern",
+        "similarity": 0.8317
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.7721
+      },
+      {
+        "skill_id": 94,
+        "skill_name": "Square Root",
+        "similarity": 0.7675
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.7588
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.7392
+      }
+    ]
+  },
+  {
+    "skill_id": 77,
+    "skill_name": "Range",
+    "top5": [
+      {
+        "skill_id": 49,
+        "skill_name": "Median",
+        "similarity": 0.7075
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.6986
+      },
+      {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "similarity": 0.6838
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6833
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.6821
+      }
+    ]
+  },
+  {
+    "skill_id": 78,
+    "skill_name": "Rate",
+    "top5": [
+      {
+        "skill_id": 102,
+        "skill_name": "Unit Rate",
+        "similarity": 0.9489
+      },
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.7732
+      },
+      {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "similarity": 0.7645
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.7628
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.7583
+      }
+    ]
+  },
+  {
+    "skill_id": 79,
+    "skill_name": "Reading a Ruler or Scale",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.8076
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.7835
+      },
+      {
+        "skill_id": 85,
+        "skill_name": "Scale Factor",
+        "similarity": 0.7634
+      },
+      {
+        "skill_id": 87,
+        "skill_name": "Scientific Notation",
+        "similarity": 0.7561
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.7472
+      }
+    ]
+  },
+  {
+    "skill_id": 80,
+    "skill_name": "Recognize Linear Pattern",
+    "top5": [
+      {
+        "skill_id": 65,
+        "skill_name": "Pattern Finding",
+        "similarity": 0.871
+      },
+      {
+        "skill_id": 81,
+        "skill_name": "Recognize Quadratic Pattern",
+        "similarity": 0.8661
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.8209
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.7841
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.769
+      }
+    ]
+  },
+  {
+    "skill_id": 81,
+    "skill_name": "Recognize Quadratic Pattern",
+    "top5": [
+      {
+        "skill_id": 80,
+        "skill_name": "Recognize Linear Pattern",
+        "similarity": 0.8661
+      },
+      {
+        "skill_id": 76,
+        "skill_name": "Quadratic Formula to Solve Quadratic Equation",
+        "similarity": 0.8317
+      },
+      {
+        "skill_id": 65,
+        "skill_name": "Pattern Finding",
+        "similarity": 0.8268
+      },
+      {
+        "skill_id": 94,
+        "skill_name": "Square Root",
+        "similarity": 0.7418
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7287
+      }
+    ]
+  },
+  {
+    "skill_id": 82,
+    "skill_name": "Reflection",
+    "top5": [
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7264
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.7192
+      },
+      {
+        "skill_id": 65,
+        "skill_name": "Pattern Finding",
+        "similarity": 0.7189
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7096
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.6984
+      }
+    ]
+  },
+  {
+    "skill_id": 83,
+    "skill_name": "Rotations",
+    "top5": [
+      {
+        "skill_id": 19,
+        "skill_name": "Circumference",
+        "similarity": 0.7986
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7933
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7768
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.7686
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7669
+      }
+    ]
+  },
+  {
+    "skill_id": 84,
+    "skill_name": "Rounding",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7981
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.7963
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.7844
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.7843
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.7681
+      }
+    ]
+  },
+  {
+    "skill_id": 85,
+    "skill_name": "Scale Factor",
+    "top5": [
+      {
+        "skill_id": 70,
+        "skill_name": "Polynomial Factors",
+        "similarity": 0.7912
+      },
+      {
+        "skill_id": 40,
+        "skill_name": "Greatest Common Factor",
+        "similarity": 0.7804
+      },
+      {
+        "skill_id": 79,
+        "skill_name": "Reading a Ruler or Scale",
+        "similarity": 0.7634
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6883
+      },
+      {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "similarity": 0.6794
+      }
+    ]
+  },
+  {
+    "skill_id": 86,
+    "skill_name": "Scatter Plot",
+    "top5": [
+      {
+        "skill_id": 95,
+        "skill_name": "Stem and Leaf Plot",
+        "similarity": 0.7216
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7026
+      },
+      {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "similarity": 0.7007
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.6952
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.6631
+      }
+    ]
+  },
+  {
+    "skill_id": 87,
+    "skill_name": "Scientific Notation",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.819
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.78
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.78
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.7705
+      },
+      {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "similarity": 0.7682
+      }
+    ]
+  },
+  {
+    "skill_id": 88,
+    "skill_name": "Simplifying Expressions positive exponents",
+    "top5": [
+      {
+        "skill_id": 34,
+        "skill_name": "Exponents",
+        "similarity": 0.8631
+      },
+      {
+        "skill_id": 5,
+        "skill_name": "Algebraic Simplification",
+        "similarity": 0.825
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7543
+      },
+      {
+        "skill_id": 58,
+        "skill_name": "Order of Operations +,-,/,* () positive reals",
+        "similarity": 0.7513
+      },
+      {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "similarity": 0.7502
+      }
+    ]
+  },
+  {
+    "skill_id": 89,
+    "skill_name": "Slope",
+    "top5": [
+      {
+        "skill_id": 37,
+        "skill_name": "Finding Slope From Situation",
+        "similarity": 0.9457
+      },
+      {
+        "skill_id": 36,
+        "skill_name": "Finding Slope From Equation",
+        "similarity": 0.9265
+      },
+      {
+        "skill_id": 38,
+        "skill_name": "Finding Slope from Ordered Pairs",
+        "similarity": 0.8778
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.7558
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7549
+      }
+    ]
+  },
+  {
+    "skill_id": 90,
+    "skill_name": "Solving Inequalities",
+    "top5": [
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8284
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8176
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.8069
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.8015
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.7607
+      }
+    ]
+  },
+  {
+    "skill_id": 91,
+    "skill_name": "Solving Systems of Linear Equations",
+    "top5": [
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.9354
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.8991
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.8638
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8601
+      },
+      {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "similarity": 0.8363
+      }
+    ]
+  },
+  {
+    "skill_id": 92,
+    "skill_name": "Solving Systems of Linear Equations by Graphing",
+    "top5": [
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8991
+      },
+      {
+        "skill_id": 107,
+        "skill_name": "Write Linear Equation from Graph",
+        "similarity": 0.8661
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.8567
+      },
+      {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "similarity": 0.7846
+      },
+      {
+        "skill_id": 108,
+        "skill_name": "Write Linear Equation from Ordered Pairs",
+        "similarity": 0.7785
+      }
+    ]
+  },
+  {
+    "skill_id": 93,
+    "skill_name": "Solving for a variable",
+    "top5": [
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.9407
+      },
+      {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "similarity": 0.8952
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.895
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8601
+      },
+      {
+        "skill_id": 17,
+        "skill_name": "Choose an Equation from Given Information",
+        "similarity": 0.8583
+      }
+    ]
+  },
+  {
+    "skill_id": 94,
+    "skill_name": "Square Root",
+    "top5": [
+      {
+        "skill_id": 75,
+        "skill_name": "Pythagorean Theorem",
+        "similarity": 0.7819
+      },
+      {
+        "skill_id": 34,
+        "skill_name": "Exponents",
+        "similarity": 0.7739
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7733
+      },
+      {
+        "skill_id": 76,
+        "skill_name": "Quadratic Formula to Solve Quadratic Equation",
+        "similarity": 0.7675
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7611
+      }
+    ]
+  },
+  {
+    "skill_id": 95,
+    "skill_name": "Stem and Leaf Plot",
+    "top5": [
+      {
+        "skill_id": 86,
+        "skill_name": "Scatter Plot",
+        "similarity": 0.7216
+      },
+      {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "similarity": 0.6816
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.6804
+      },
+      {
+        "skill_id": 89,
+        "skill_name": "Slope",
+        "similarity": 0.6767
+      },
+      {
+        "skill_id": 94,
+        "skill_name": "Square Root",
+        "similarity": 0.6554
+      }
+    ]
+  },
+  {
+    "skill_id": 96,
+    "skill_name": "Subtraction Whole Numbers",
+    "top5": [
+      {
+        "skill_id": 3,
+        "skill_name": "Addition and Subtraction Integers",
+        "similarity": 0.9035
+      },
+      {
+        "skill_id": 2,
+        "skill_name": "Addition and Subtraction Fractions",
+        "similarity": 0.8769
+      },
+      {
+        "skill_id": 4,
+        "skill_name": "Addition and Subtraction Positive Decimals",
+        "similarity": 0.8557
+      },
+      {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "similarity": 0.8397
+      },
+      {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "similarity": 0.8284
+      }
+    ]
+  },
+  {
+    "skill_id": 97,
+    "skill_name": "Surface Area Cylinder",
+    "top5": [
+      {
+        "skill_id": 98,
+        "skill_name": "Surface Area Rectangular Prism",
+        "similarity": 0.8635
+      },
+      {
+        "skill_id": 104,
+        "skill_name": "Volume Cylinder",
+        "similarity": 0.8195
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7593
+      },
+      {
+        "skill_id": 105,
+        "skill_name": "Volume Rectangular Prism",
+        "similarity": 0.7366
+      },
+      {
+        "skill_id": 106,
+        "skill_name": "Volume Sphere",
+        "similarity": 0.7234
+      }
+    ]
+  },
+  {
+    "skill_id": 98,
+    "skill_name": "Surface Area Rectangular Prism",
+    "top5": [
+      {
+        "skill_id": 105,
+        "skill_name": "Volume Rectangular Prism",
+        "similarity": 0.8788
+      },
+      {
+        "skill_id": 97,
+        "skill_name": "Surface Area Cylinder",
+        "similarity": 0.8635
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7908
+      },
+      {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "similarity": 0.7342
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7117
+      }
+    ]
+  },
+  {
+    "skill_id": 99,
+    "skill_name": "Table",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7552
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7171
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.7098
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.709
+      },
+      {
+        "skill_id": 80,
+        "skill_name": "Recognize Linear Pattern",
+        "similarity": 0.6973
+      }
+    ]
+  },
+  {
+    "skill_id": 100,
+    "skill_name": "Translations",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.8357
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.804
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.8024
+      },
+      {
+        "skill_id": 101,
+        "skill_name": "Unit Conversion Within a System",
+        "similarity": 0.7877
+      },
+      {
+        "skill_id": 79,
+        "skill_name": "Reading a Ruler or Scale",
+        "similarity": 0.7835
+      }
+    ]
+  },
+  {
+    "skill_id": 101,
+    "skill_name": "Unit Conversion Within a System",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7931
+      },
+      {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "similarity": 0.7877
+      },
+      {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "similarity": 0.7787
+      },
+      {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "similarity": 0.7753
+      },
+      {
+        "skill_id": 23,
+        "skill_name": "Conversion of Fraction Decimals Percents",
+        "similarity": 0.7722
+      }
+    ]
+  },
+  {
+    "skill_id": 102,
+    "skill_name": "Unit Rate",
+    "top5": [
+      {
+        "skill_id": 78,
+        "skill_name": "Rate",
+        "similarity": 0.9489
+      },
+      {
+        "skill_id": 101,
+        "skill_name": "Unit Conversion Within a System",
+        "similarity": 0.7654
+      },
+      {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "similarity": 0.7545
+      },
+      {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "similarity": 0.7542
+      },
+      {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "similarity": 0.7532
+      }
+    ]
+  },
+  {
+    "skill_id": 103,
+    "skill_name": "Venn Diagram",
+    "top5": [
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7244
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.6963
+      },
+      {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "similarity": 0.6946
+      },
+      {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "similarity": 0.6927
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.6921
+      }
+    ]
+  },
+  {
+    "skill_id": 104,
+    "skill_name": "Volume Cylinder",
+    "top5": [
+      {
+        "skill_id": 106,
+        "skill_name": "Volume Sphere",
+        "similarity": 0.8605
+      },
+      {
+        "skill_id": 105,
+        "skill_name": "Volume Rectangular Prism",
+        "similarity": 0.8497
+      },
+      {
+        "skill_id": 97,
+        "skill_name": "Surface Area Cylinder",
+        "similarity": 0.8195
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.722
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7033
+      }
+    ]
+  },
+  {
+    "skill_id": 105,
+    "skill_name": "Volume Rectangular Prism",
+    "top5": [
+      {
+        "skill_id": 98,
+        "skill_name": "Surface Area Rectangular Prism",
+        "similarity": 0.8788
+      },
+      {
+        "skill_id": 104,
+        "skill_name": "Volume Cylinder",
+        "similarity": 0.8497
+      },
+      {
+        "skill_id": 106,
+        "skill_name": "Volume Sphere",
+        "similarity": 0.7813
+      },
+      {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "similarity": 0.7417
+      },
+      {
+        "skill_id": 97,
+        "skill_name": "Surface Area Cylinder",
+        "similarity": 0.7366
+      }
+    ]
+  },
+  {
+    "skill_id": 106,
+    "skill_name": "Volume Sphere",
+    "top5": [
+      {
+        "skill_id": 104,
+        "skill_name": "Volume Cylinder",
+        "similarity": 0.8605
+      },
+      {
+        "skill_id": 105,
+        "skill_name": "Volume Rectangular Prism",
+        "similarity": 0.7813
+      },
+      {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "similarity": 0.7471
+      },
+      {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "similarity": 0.7429
+      },
+      {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "similarity": 0.7258
+      }
+    ]
+  },
+  {
+    "skill_id": 107,
+    "skill_name": "Write Linear Equation from Graph",
+    "top5": [
+      {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "similarity": 0.8898
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.8661
+      },
+      {
+        "skill_id": 108,
+        "skill_name": "Write Linear Equation from Ordered Pairs",
+        "similarity": 0.8554
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.8244
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.7525
+      }
+    ]
+  },
+  {
+    "skill_id": 108,
+    "skill_name": "Write Linear Equation from Ordered Pairs",
+    "top5": [
+      {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "similarity": 0.8976
+      },
+      {
+        "skill_id": 107,
+        "skill_name": "Write Linear Equation from Graph",
+        "similarity": 0.8554
+      },
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.852
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8022
+      },
+      {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "similarity": 0.7785
+      }
+    ]
+  },
+  {
+    "skill_id": 109,
+    "skill_name": "Write Linear Equation from Situation",
+    "top5": [
+      {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "similarity": 0.8988
+      },
+      {
+        "skill_id": 108,
+        "skill_name": "Write Linear Equation from Ordered Pairs",
+        "similarity": 0.8976
+      },
+      {
+        "skill_id": 107,
+        "skill_name": "Write Linear Equation from Graph",
+        "similarity": 0.8898
+      },
+      {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "similarity": 0.8363
+      },
+      {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "similarity": 0.7917
+      }
+    ]
+  }
+]

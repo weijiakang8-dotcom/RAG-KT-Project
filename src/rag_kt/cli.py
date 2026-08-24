@@ -45,6 +45,26 @@ def _cmd_train(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_explain(args: argparse.Namespace) -> int:
+    from rag_kt.explain import explain_to_json
+
+    explanation = explain_to_json(
+        model_name=args.model_name,
+        seed=args.seed,
+        user_id=args.user_id,
+        top_k=args.top_k,
+        out_path=args.out,
+        data_ratio=args.data_ratio,
+        device=args.device,
+        num_steps=args.num_steps,
+    )
+    print(
+        f"[OK] explained {explanation['num_explained_steps']} steps "
+        f"for user {explanation['user_id']} -> {args.out}"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="rag-kt", description="RAG-KT CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -79,6 +99,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_train.add_argument("--results-root", default="experiments/results")
 
+    p_explain = sub.add_parser("explain", help="explain a trained checkpoint for one user")
+    p_explain.add_argument("--model_name", choices=["dkt", "rag_dkt"], default="dkt")
+    p_explain.add_argument("--seed", type=int, default=42)
+    p_explain.add_argument("--user-id", required=True)
+    p_explain.add_argument("--data-ratio", type=float, default=1.0)
+    p_explain.add_argument("--top-k", type=int, default=3)
+    p_explain.add_argument("--num-steps", type=int, default=None)
+    p_explain.add_argument(
+        "--device", default="auto", choices=["auto", "cuda", "mps", "cpu"]
+    )
+    p_explain.add_argument(
+        "--out",
+        type=Path,
+        default=Path("experiments/interpretability/explanation.json"),
+    )
+
     args = parser.parse_args(argv)
     if args.command == "version":
         print(f"rag-kt {__version__}")
@@ -88,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "train":
         return _cmd_train(args)
+    if args.command == "explain":
+        return _cmd_explain(args)
     parser.print_help()
     return 2
 

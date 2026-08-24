@@ -25,6 +25,7 @@ data/*
 *.ckpt
 *.log
 ckpts/
+experiments/figures/
 
 # OS / IDE / editor
 .DS_Store

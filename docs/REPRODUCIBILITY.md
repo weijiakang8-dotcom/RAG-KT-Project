@@ -32,10 +32,23 @@ implements. It is enforced by tests and by the experiment runner
 - Every run writes `experiments/results/<dataset>/<model>/<run>.json` containing
   config hash, seed, dataset checksum, per-epoch val metrics, and final test
   metrics (AUC, loss).
+- Results are namespaced per configuration:
+  `experiments/results/<dataset>/<model>/ratio_<data_ratio>/`.
 - Aggregated tables (mean ± std over seeds) are written to CSV and committed.
 - Performance claims must state the exact setup (dataset split, seeds, device,
   wall-clock vs inference-step semantics). No "48,000x" style headline numbers
   without a full benchmark definition.
+
+## Cold-start evaluation (Phase 2)
+
+- **Sparse training**: `--data_ratio` keeps only a fraction of *training users*
+  (val/test users are unchanged) to simulate data scarcity.
+- **Cold-start prefix buckets**: on the single final test evaluation, AUC is also
+  computed per observed-prefix-length bucket (`p0`, `p1_5`, `p6_10`, `p11_20`,
+  `p21_50`, `p51_plus`), where prefix length is the number of interactions seen
+  before the predicted step. A bucket with fewer than two classes is reported
+  as NaN rather than dropped or fabricated. These are recorded in
+  `run_seed_*.json` and `cold_start.csv`.
 
 ## Cost control
 
