@@ -16,3 +16,12 @@ Rules:
 - Model weights and figures are regenerable and git-ignored.
 - Any result in `results/` must be reproducible from the pinned dataset checksum,
   the config, and the seed recorded in the same file.
+
+Layout per configuration:
+
+```text
+experiments/results/<dataset>/<model>/
+├── run_seed_<seed>.json   # full protocol record (epoch log, val selection, final test)
+├── summary.csv            # one row per seed
+└── aggregate.csv          # mean/std/min/max over seeds
+```

@@ -7,10 +7,7 @@ import os
 from pathlib import Path
 
 from rag_kt import __version__
-
-DEFAULT_CONFIG = (
-    Path(__file__).resolve().parent / "resources" / "configs" / "assist2009.json"
-)
+from rag_kt.experiment import DEFAULT_CONFIG_PATH, DEFAULT_SEEDS
 
 
 def _print_info() -> None:
@@ -22,7 +19,7 @@ def _print_info() -> None:
     csv_path = data_dir / "skill_builder_data.csv"
     print(f"rag-kt version   : {__version__}")
     print(f"project root     : {project_root}")
-    print(f"config           : {DEFAULT_CONFIG}")
+    print(f"config           : {DEFAULT_CONFIG_PATH}")
     print(f"knowledge base   : {DEFAULT_KB_PATH}")
     print(f"data dir         : {data_dir}")
     if csv_path.exists():
@@ -41,6 +38,10 @@ def _cmd_train(args: argparse.Namespace) -> int:
         quick=args.quick,
         max_users=args.max_users,
         config_path=args.config,
+        seeds=args.seeds,
+        epochs=args.epochs,
+        device=args.device,
+        results_root=args.results_root,
     )
 
 
@@ -65,6 +66,18 @@ def main(argv: list[str] | None = None) -> int:
         help="limit dataset to the first N users (for quick runs)",
     )
     p_train.add_argument("--config", type=Path, default=None)
+    p_train.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help=f"seed list (default: {DEFAULT_SEEDS})",
+    )
+    p_train.add_argument("--epochs", type=int, default=None)
+    p_train.add_argument(
+        "--device", default="auto", choices=["auto", "cuda", "mps", "cpu"]
+    )
+    p_train.add_argument("--results-root", default="experiments/results")
 
     args = parser.parse_args(argv)
     if args.command == "version":

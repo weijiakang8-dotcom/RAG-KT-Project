@@ -23,13 +23,14 @@ class Knowledge_Retriever:
     2. Semantic Encoding: Sentence-Transformer projection into continuous vector space.
     """
     
-    def __init__(self, kb_path: str | os.PathLike = DEFAULT_KB_PATH):
+    def __init__(self, kb_path: str | os.PathLike | None = None):
         """
         Initializes the retriever and loads the domain knowledge graph.
         
         Args:
             kb_path (str): Path to the compiled math_knowledge_base.json file.
         """
+        kb_path = kb_path or os.environ.get("RAG_KT_KB_PATH") or DEFAULT_KB_PATH
         if not os.path.exists(kb_path):
             raise FileNotFoundError(f"Knowledge base file not found at: {kb_path}. "
                                     f"Please execute build_knowledge_base.py first.")

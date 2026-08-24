@@ -100,11 +100,21 @@ docker compose run --rm rag-kt train --model_name dkt --quick
   `experiments/results/.../*.json`（CSV 聚合表一并提交）；
 - `--quick` 用于冒烟，全量实验前必须先通过 quick 模式。
 
-## 结果
+## 结果（Phase 1 可信基线）
 
-Phase 2 完成后在此填入真实实验表（DKT vs RAG-DKT，100% 与稀疏数据场景，
-每个配置 ≥3 seeds，test 指标为最终一次评估结果）。在 Phase 2 之前不发布任何
-测试集数字，仓库内也不存在“48,000x”这类未经完整基准定义的性能声明。
+协议：ASSIST2009 按 user_id 划分 70/15/15；每个配置 3 个种子
+（42/2024/7）；训练 40 epochs；按 **val AUC** 选最优 epoch；**test 每 seed
+仅评估一次**；设备 Apple MPS。完整逐 seed 记录见
+`experiments/results/ASSIST2009/<model>/`（JSON + CSV，已随仓库提交）。
+
+| 模型 | 数据比例 | Test AUC (mean ± std) | Test Loss (mean ± std) | 最佳 epoch 范围 |
+| --- | --- | --- | --- | --- |
+| DKT (baseline) | 100% | 0.8104 ± 0.0075 | 0.5104 ± 0.0015 | 23–29 |
+| RAG-DKT | 100% | 0.8104 ± 0.0072 | 0.5133 ± 0.0035 | 18–27 |
+
+> 说明：这些是当前仓库能诚实交付的数字；任何新的性能声明都必须附带相同的
+> 协议元数据（split、seeds、设备、epoch），仓库内不保留“48,000x”这类未经
+> 完整基准定义的表述。
 
 ## 已知局限
 
