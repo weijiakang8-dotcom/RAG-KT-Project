@@ -4,7 +4,7 @@ synthetic data. Intentionally not a benchmark; it only proves the pipeline runs.
 
 from __future__ import annotations
 
-import pickle
+import json
 
 import pytest
 
@@ -19,8 +19,14 @@ def test_dkt_train_quick_smoke(synthetic_assist_csv, tmp_path, monkeypatch):
     rc = main(["train", "--model_name", "dkt", "--quick"])
     assert rc == 0
 
-    metrics_path = tmp_path / "ckpts" / "dkt" / "ASSIST2009_100pct" / "aucs.pkl"
-    assert metrics_path.exists()
-    aucs = pickle.loads(metrics_path.read_bytes())
-    assert len(aucs) == 1
-    assert 0.0 <= aucs[0] <= 1.0
+    results_dir = tmp_path / "experiments" / "results" / "ASSIST2009" / "dkt"
+    run_files = sorted(results_dir.glob("run_seed_*.json"))
+    assert len(run_files) == 1
+    result = json.loads(run_files[0].read_text())
+    assert result["quick"] is True
+    assert result["best_epoch"] == 1
+    assert 0.0 <= result["test"]["auc"] <= 1.0
+    assert result["dataset_sha256"]
+    assert result["config_hash"]
+    assert (results_dir / "summary.csv").exists()
+    assert (results_dir / "aggregate.csv").exists()

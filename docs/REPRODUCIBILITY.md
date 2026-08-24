@@ -1,18 +1,22 @@
 # Reproducibility Protocol (contract for Phases 1-2)
 
-This document defines the experiment protocol that the training pipeline must
-implement. It is enforced by tests and by the experiment runner.
+This document defines the experiment protocol that the training pipeline
+implements. It is enforced by tests and by the experiment runner
+(`src/rag_kt/experiment.py`).
 
 ## Data split
 
-- Splits are performed **by `user_id`**, never by random interaction/segment.
+- Splits are performed **by `user_id`** (`split_sequences_by_user`), never by
+  random interaction/segment.
 - `train` / `val` / `test` are disjoint user sets (e.g. 70 / 15 / 15).
 - Sequences of a user are never split across partitions.
 
 ## Randomness
 
 - A fixed global seed is set once at the start of every run (`python` random,
-  `numpy`, `torch`, and DataLoader workers), recorded in the results file.
+  `numpy`, `torch`, DataLoader generator, cuDNN when CUDA), recorded in the
+  results file. The same seed determines the user split, the training data
+  shuffling, and weight initialization.
 - Every configuration is run with **at least 3 seeds**; the mean and standard
   deviation are reported.
 
