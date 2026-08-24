@@ -1,0 +1,8 @@
+{
+  "n_skills": 110,
+  "embedding_dim": 384,
+  "mean_cosine_sim": 0.6148,
+  "std_cosine_sim": 0.1766,
+  "min_cosine_sim": -1.0,
+  "max_cosine_sim": 0.9859
+}

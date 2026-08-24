@@ -1,0 +1,368 @@
+{
+  "user_id": "21825",
+  "num_observed_interactions": 24,
+  "num_explained_steps": 15,
+  "top_k": 3,
+  "steps": [
+    {
+      "step": 0,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 0,
+      "predicted_prob": 0.212483,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "skill_id": 48,
+      "skill_name": "Mean",
+      "correct": 1,
+      "predicted_prob": 0.360408,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.794
+        },
+        {
+          "skill_id": 100,
+          "skill_name": "Translations",
+          "similarity": 0.778
+        },
+        {
+          "skill_id": 49,
+          "skill_name": "Median",
+          "similarity": 0.7763
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 1,
+      "predicted_prob": 0.866521,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "skill_id": 48,
+      "skill_name": "Mean",
+      "correct": 1,
+      "predicted_prob": 0.759642,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.794
+        },
+        {
+          "skill_id": 100,
+          "skill_name": "Translations",
+          "similarity": 0.778
+        },
+        {
+          "skill_id": 49,
+          "skill_name": "Median",
+          "similarity": 0.7763
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 1,
+      "predicted_prob": 0.773269,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 1,
+      "predicted_prob": 0.565867,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "skill_id": 48,
+      "skill_name": "Mean",
+      "correct": 1,
+      "predicted_prob": 0.848912,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.794
+        },
+        {
+          "skill_id": 100,
+          "skill_name": "Translations",
+          "similarity": 0.778
+        },
+        {
+          "skill_id": 49,
+          "skill_name": "Median",
+          "similarity": 0.7763
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "skill_id": 49,
+      "skill_name": "Median",
+      "correct": 0,
+      "predicted_prob": 0.539472,
+      "top_skills": [
+        {
+          "skill_id": 50,
+          "skill_name": "Midpoint",
+          "similarity": 0.7993
+        },
+        {
+          "skill_id": 48,
+          "skill_name": "Mean",
+          "similarity": 0.7763
+        },
+        {
+          "skill_id": 0,
+          "skill_name": "Absolute Value",
+          "similarity": 0.771
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 0,
+      "predicted_prob": 0.15266,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 1,
+      "predicted_prob": 0.6028,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "skill_id": 49,
+      "skill_name": "Median",
+      "correct": 1,
+      "predicted_prob": 0.830434,
+      "top_skills": [
+        {
+          "skill_id": 50,
+          "skill_name": "Midpoint",
+          "similarity": 0.7993
+        },
+        {
+          "skill_id": 48,
+          "skill_name": "Mean",
+          "similarity": 0.7763
+        },
+        {
+          "skill_id": 0,
+          "skill_name": "Absolute Value",
+          "similarity": 0.771
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "skill_id": 49,
+      "skill_name": "Median",
+      "correct": 0,
+      "predicted_prob": 0.621938,
+      "top_skills": [
+        {
+          "skill_id": 50,
+          "skill_name": "Midpoint",
+          "similarity": 0.7993
+        },
+        {
+          "skill_id": 48,
+          "skill_name": "Mean",
+          "similarity": 0.7763
+        },
+        {
+          "skill_id": 0,
+          "skill_name": "Absolute Value",
+          "similarity": 0.771
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "skill_id": 99,
+      "skill_name": "Table",
+      "correct": 0,
+      "predicted_prob": 0.139373,
+      "top_skills": [
+        {
+          "skill_id": 16,
+          "skill_name": "Calculations with Similar Figures",
+          "similarity": 0.7552
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Algebraic Solving",
+          "similarity": 0.7171
+        },
+        {
+          "skill_id": 47,
+          "skill_name": "Linear Equations",
+          "similarity": 0.7098
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "skill_id": 54,
+      "skill_name": "Multiplication and Division Integers",
+      "correct": 1,
+      "predicted_prob": 0.735132,
+      "top_skills": [
+        {
+          "skill_id": 55,
+          "skill_name": "Multiplication and Division Positive Decimals",
+          "similarity": 0.9151
+        },
+        {
+          "skill_id": 53,
+          "skill_name": "Multiplication Whole Numbers",
+          "similarity": 0.9126
+        },
+        {
+          "skill_id": 52,
+          "skill_name": "Multiplication Fractions",
+          "similarity": 0.8931
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "skill_id": 54,
+      "skill_name": "Multiplication and Division Integers",
+      "correct": 1,
+      "predicted_prob": 0.766549,
+      "top_skills": [
+        {
+          "skill_id": 55,
+          "skill_name": "Multiplication and Division Positive Decimals",
+          "similarity": 0.9151
+        },
+        {
+          "skill_id": 53,
+          "skill_name": "Multiplication Whole Numbers",
+          "similarity": 0.9126
+        },
+        {
+          "skill_id": 52,
+          "skill_name": "Multiplication Fractions",
+          "similarity": 0.8931
+        }
+      ]
+    }
+  ]
+}

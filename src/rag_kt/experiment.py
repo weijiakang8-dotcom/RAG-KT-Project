@@ -43,6 +43,14 @@ DEFAULT_CONFIG_PATH = (
     Path(__file__).resolve().parent / "resources" / "configs" / "assist2009.json"
 )
 DEFAULT_SEEDS = [42, 2024, 7]
+PREFIX_BUCKETS = [
+    ("p0", 0, 0),
+    ("p1_5", 1, 5),
+    ("p6_10", 6, 10),
+    ("p11_20", 11, 20),
+    ("p21_50", 21, 50),
+    ("p51_plus", 51, None),
+]
 
 
 @dataclass
@@ -166,12 +174,18 @@ def evaluate(
     num_q: int,
     knowledge_matrix: torch.Tensor | None,
     device: torch.device,
-) -> dict[str, float | int]:
-    """Return AUC/loss/prediction count; AUC is NaN when only one class is present."""
+) -> dict[str, Any]:
+    """Return AUC/loss/prediction count plus cold-start prefix-bucket AUCs.
+
+    Prefix length = number of observed interactions before the predicted step
+    (0 = pure cold start). Bucket AUC is NaN when the bucket has fewer than two
+    classes. Predictions come from the final test evaluation only.
+    """
 
     model.eval()
     ys: list[float] = []
     ts: list[int] = []
+    prefixes: list[int] = []
     total_loss, total_n = 0.0, 0
     with torch.no_grad():
         for batch in loader:
@@ -181,12 +195,33 @@ def evaluate(
             total_n += int(t.numel())
             ys.extend(y.cpu().tolist())
             ts.extend(t.cpu().tolist())
+            prefixes.extend(torch.nonzero(batch[4], as_tuple=False)[:, 1].tolist())
     auc = (
         float(metrics.roc_auc_score(ts, ys))
         if len(set(ts)) > 1
         else float("nan")
     )
-    return {"auc": auc, "loss": total_loss / total_n, "num_predictions": total_n}
+    cold_start: dict[str, float] = {}
+    for name, lo, hi in PREFIX_BUCKETS:
+        idx = [
+            i for i, p in enumerate(prefixes) if p >= lo and (hi is None or p <= hi)
+        ]
+        if len(idx) < 2:
+            cold_start[name] = float("nan")
+            continue
+        bucket_ts = [ts[i] for i in idx]
+        bucket_ys = [ys[i] for i in idx]
+        cold_start[name] = (
+            float(metrics.roc_auc_score(bucket_ts, bucket_ys))
+            if len(set(bucket_ts)) > 1
+            else float("nan")
+        )
+    return {
+        "auc": auc,
+        "loss": total_loss / total_n,
+        "num_predictions": total_n,
+        "cold_start": cold_start,
+    }
 
 
 def _apply_overrides(config: dict[str, Any], cfg: RunConfig) -> dict[str, Any]:
@@ -283,8 +318,9 @@ def run_seed(cfg: RunConfig) -> dict[str, Any]:
     val_loader = _make_loader(val_q, val_r, batch_size, False, cfg.seed)
     test_loader = _make_loader(test_q, test_r, batch_size, False, cfg.seed)
 
+    ratio_dir = f"ratio_{cfg.data_ratio:g}"
     ckpt_dir = (
-        Path(cfg.checkpoint_root) / cfg.dataset_name / cfg.model_name
+        Path(cfg.checkpoint_root) / cfg.dataset_name / cfg.model_name / ratio_dir
     )
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = ckpt_dir / f"seed_{cfg.seed}.pt"
@@ -345,12 +381,15 @@ def run_seed(cfg: RunConfig) -> dict[str, Any]:
             "auc": test["auc"],
             "loss": test["loss"],
             "num_predictions": test["num_predictions"],
+            "cold_start": test["cold_start"],
         },
         "wall_clock_s": round(time.time() - start, 2),
         "epochs": epochs_log,
     }
 
-    out_dir = Path(cfg.results_root) / cfg.dataset_name / cfg.model_name
+    out_dir = (
+        Path(cfg.results_root) / cfg.dataset_name / cfg.model_name / ratio_dir
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(out_dir / f"run_seed_{cfg.seed}.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
@@ -365,8 +404,11 @@ def run_seed(cfg: RunConfig) -> dict[str, Any]:
 
 def _write_summary_csv(
     results: list[dict[str, Any]], cfg: RunConfig
-) -> tuple[Path, Path]:
-    out_dir = Path(cfg.results_root) / cfg.dataset_name / cfg.model_name
+) -> tuple[Path, Path, Path]:
+    ratio_dir = f"ratio_{cfg.data_ratio:g}"
+    out_dir = (
+        Path(cfg.results_root) / cfg.dataset_name / cfg.model_name / ratio_dir
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
 
     summary_path = out_dir / "summary.csv"
@@ -413,6 +455,16 @@ def _write_summary_csv(
                 }
             )
 
+    cold_path = out_dir / "cold_start.csv"
+    with open(cold_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["seed", "bucket", "auc"])
+        for r in results:
+            for name in PREFIX_BUCKETS:
+                writer.writerow(
+                    [r["seed"], name[0], r["test"]["cold_start"][name[0]]]
+                )
+
     agg_path = out_dir / "aggregate.csv"
     values = {m: [r["test"][m] for r in results] for m in ("auc", "loss")}
     with open(agg_path, "w", newline="", encoding="utf-8") as f:
@@ -430,7 +482,7 @@ def _write_summary_csv(
                     len(vals),
                 ]
             )
-    return summary_path, agg_path
+    return summary_path, agg_path, cold_path
 
 
 def run_experiment(cfg: RunConfig, seeds: list[int] | None = None) -> dict[str, Any]:
@@ -442,10 +494,11 @@ def run_experiment(cfg: RunConfig, seeds: list[int] | None = None) -> dict[str, 
         if cfg.max_users is None:
             cfg = replace(cfg, max_users=200)
     results = [run_seed(replace(cfg, seed=s)) for s in seeds]
-    summary_path, agg_path = _write_summary_csv(results, cfg)
-    print(f"[OK] results -> {summary_path} (+ aggregate.csv)")
+    summary_path, agg_path, cold_path = _write_summary_csv(results, cfg)
+    print(f"[OK] results -> {summary_path} (+ aggregate.csv, cold_start.csv)")
     return {
         "runs": results,
         "summary_csv": str(summary_path),
         "aggregate_csv": str(agg_path),
+        "cold_start_csv": str(cold_path),
     }

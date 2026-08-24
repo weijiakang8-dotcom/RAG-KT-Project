@@ -34,7 +34,15 @@ def test_run_seed_protocol_fields(synthetic_assist_csv, tmp_path, monkeypatch):
     )
     assert result["best_epoch"] == 1
     assert result["seed"] == 7
-    assert set(result["test"]) == {"auc", "loss", "num_predictions"}
+    assert set(result["test"]) == {"auc", "loss", "num_predictions", "cold_start"}
+    assert set(result["test"]["cold_start"]) == {
+        "p0",
+        "p1_5",
+        "p6_10",
+        "p11_20",
+        "p21_50",
+        "p51_plus",
+    }
     assert result["dataset_sha256"]
     assert result["config_hash"]
     assert result["n_train_users"] + result["n_val_users"] + result["n_test_users"] == 24
@@ -45,6 +53,7 @@ def test_run_seed_protocol_fields(synthetic_assist_csv, tmp_path, monkeypatch):
         / "results"
         / "ASSIST2009"
         / "dkt"
+        / "ratio_1"
         / "run_seed_7.json"
     )
     assert run_file.exists()

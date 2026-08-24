@@ -20,8 +20,13 @@ Rules:
 Layout per configuration:
 
 ```text
-experiments/results/<dataset>/<model>/
+experiments/results/<dataset>/<model>/ratio_<data_ratio>/
 ├── run_seed_<seed>.json   # full protocol record (epoch log, val selection, final test)
 ├── summary.csv            # one row per seed
-└── aggregate.csv          # mean/std/min/max over seeds
+├── aggregate.csv          # mean/std/min/max over seeds
+└── cold_start.csv         # per-seed AUC by observed-prefix-length bucket
 ```
+
+Knowledge-base interpretability artifacts live under
+`experiments/results/ASSIST2009/kb/` (nearest-skill JSON + embedding stats),
+and per-user explanation JSONs under `experiments/interpretability/`.
