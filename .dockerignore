@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+data
+ckpts
+**/__pycache__
+**/*.pkl
+**/*.pt
+**/*.ckpt
+.pytest_cache
+.ruff_cache
+archive
+tests
