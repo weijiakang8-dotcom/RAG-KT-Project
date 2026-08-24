@@ -53,6 +53,9 @@ dev = [
 [project.scripts]
 rag-kt = "rag_kt.cli:main"
 
+[project.urls]
+Repository = "https://github.com/weijiakang8-dotcom/RAG-KT-Project"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/rag_kt"]
 
