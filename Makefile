@@ -1,4 +1,4 @@
-.PHONY: setup lint test smoke train experiment download-data docker-build docker-run
+.PHONY: setup lint test smoke train experiment download-data serve dashboard docker-build docker-up
 
 setup:
 	uv sync --extra dev
@@ -24,5 +24,11 @@ download-data:
 docker-build:
 	docker compose build
 
-docker-run:
-	docker compose run --rm rag-kt
+docker-up:
+	docker compose up --build
+
+serve:
+	uv run rag-kt serve
+
+dashboard:
+	uv run rag-kt dashboard

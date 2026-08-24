@@ -65,6 +65,34 @@ def _cmd_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from rag_kt.api import app
+
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    import subprocess
+    import sys
+
+    dashboard_path = Path(__file__).resolve().parents[2] / "app" / "dashboard.py"
+    cmd = [
+        sys.executable,
+        "-m",
+        "streamlit",
+        "run",
+        str(dashboard_path),
+        "--server.address",
+        args.host,
+        "--server.port",
+        str(args.port),
+    ]
+    raise SystemExit(subprocess.call(cmd))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="rag-kt", description="RAG-KT CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -115,6 +143,14 @@ def main(argv: list[str] | None = None) -> int:
         default=Path("experiments/interpretability/explanation.json"),
     )
 
+    p_serve = sub.add_parser("serve", help="run the inference API (uvicorn)")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000)
+
+    p_dash = sub.add_parser("dashboard", help="run the Streamlit dashboard")
+    p_dash.add_argument("--host", default="127.0.0.1")
+    p_dash.add_argument("--port", type=int, default=8501)
+
     args = parser.parse_args(argv)
     if args.command == "version":
         print(f"rag-kt {__version__}")
@@ -126,6 +162,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_train(args)
     if args.command == "explain":
         return _cmd_explain(args)
+    if args.command == "serve":
+        return _cmd_serve(args)
+    if args.command == "dashboard":
+        return _cmd_dashboard(args)
     parser.print_help()
     return 2
 

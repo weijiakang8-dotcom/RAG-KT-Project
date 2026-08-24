@@ -1,10 +1,25 @@
 services:
-  rag-kt:
+  api:
     build: .
     image: rag-kt:latest
-    command: ["train", "--model_name", "dkt", "--quick"]
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       RAG_KT_DATA_DIR: /app/data/ASSIST2009
+      RAG_KT_CHECKPOINT_ROOT: /app/experiments/checkpoints
+      RAG_KT_RESULTS_ROOT: /app/experiments/results
     volumes:
       - ./data:/app/data
       - ./experiments:/app/experiments
+    ports:
+      - "8000:8000"
+
+  dashboard:
+    build: .
+    image: rag-kt:latest
+    command: ["dashboard", "--host", "0.0.0.0", "--port", "8501"]
+    environment:
+      RAG_KT_API_URL: http://api:8000
+    depends_on:
+      - api
+    ports:
+      - "8501:8501"
