@@ -20,8 +20,7 @@ def test_dkt_train_quick_smoke(synthetic_assist_csv, tmp_path, monkeypatch):
     assert rc == 0
 
     results_dir = tmp_path / "experiments" / "results" / "ASSIST2009" / "dkt"
-    results_dir = results_dir / "ratio_1"
-    run_files = sorted(results_dir.glob("run_seed_*.json"))
+    run_files = sorted(results_dir.rglob("run_seed_*.json"))
     assert len(run_files) == 1
     result = json.loads(run_files[0].read_text())
     assert result["quick"] is True
@@ -29,5 +28,5 @@ def test_dkt_train_quick_smoke(synthetic_assist_csv, tmp_path, monkeypatch):
     assert 0.0 <= result["test"]["auc"] <= 1.0
     assert result["dataset_sha256"]
     assert result["config_hash"]
-    assert (results_dir / "summary.csv").exists()
-    assert (results_dir / "aggregate.csv").exists()
+    assert (run_files[0].parent / "summary.csv").exists()
+    assert (run_files[0].parent / "aggregate.csv").exists()

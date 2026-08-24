@@ -26,6 +26,7 @@ data/*
 *.log
 ckpts/
 experiments/figures/
+experiments/results/**/quick/
 
 # OS / IDE / editor
 .DS_Store

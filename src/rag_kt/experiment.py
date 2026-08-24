@@ -318,7 +318,13 @@ def run_seed(cfg: RunConfig) -> dict[str, Any]:
     val_loader = _make_loader(val_q, val_r, batch_size, False, cfg.seed)
     test_loader = _make_loader(test_q, test_r, batch_size, False, cfg.seed)
 
-    ratio_dir = f"ratio_{cfg.data_ratio:g}"
+    namespace_parts = []
+    if cfg.quick:
+        namespace_parts.append("quick")
+    namespace_parts.append(f"ratio_{cfg.data_ratio:g}")
+    if cfg.max_users:
+        namespace_parts.append(f"users_{cfg.max_users}")
+    ratio_dir = "/".join(namespace_parts)
     ckpt_dir = (
         Path(cfg.checkpoint_root) / cfg.dataset_name / cfg.model_name / ratio_dir
     )
@@ -405,7 +411,13 @@ def run_seed(cfg: RunConfig) -> dict[str, Any]:
 def _write_summary_csv(
     results: list[dict[str, Any]], cfg: RunConfig
 ) -> tuple[Path, Path, Path]:
-    ratio_dir = f"ratio_{cfg.data_ratio:g}"
+    namespace_parts = []
+    if cfg.quick:
+        namespace_parts.append("quick")
+    namespace_parts.append(f"ratio_{cfg.data_ratio:g}")
+    if cfg.max_users:
+        namespace_parts.append(f"users_{cfg.max_users}")
+    ratio_dir = "/".join(namespace_parts)
     out_dir = (
         Path(cfg.results_root) / cfg.dataset_name / cfg.model_name / ratio_dir
     )
