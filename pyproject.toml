@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rag-kt"
-version = "0.1.0"
+version = "1.0.0"
 description = "Retrieval-Augmented Knowledge Tracing: interpretable, cold-start-friendly student mastery prediction on ASSISTments data"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
