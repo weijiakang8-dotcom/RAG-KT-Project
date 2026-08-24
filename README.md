@@ -1,9 +1,9 @@
 # RAG-KT: Retrieval-Augmented Knowledge Tracing
 
-![CI](https://img.shields.io/badge/CI-in%20progress-lightgrey)
+![CI](https://img.shields.io/badge/CI-configured%2C%20pending%20first%20run-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Reproducibility](https://img.shields.io/badge/reproducibility-3%20seeds%20%2B%20user--level%20split-in%20progress-yellow)
+![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
+![Reproducibility](https://img.shields.io/badge/reproducibility-3%20seeds%20%C2%B7%20user--level%20split%20%C2%B7%20committed%20results-brightgreen)
 
 **可解释知识追踪（Knowledge Tracing）**：以 Deep Knowledge Tracing (DKT) 为序列
 基线，通过 BM25 词法检索 + sentence-transformer 语义编码把技能的先验知识注入模型，
