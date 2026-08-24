@@ -1,0 +1,124 @@
+# RAG-KT: Retrieval-Augmented Knowledge Tracing
+
+![CI](https://img.shields.io/badge/CI-in%20progress-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Reproducibility](https://img.shields.io/badge/reproducibility-3%20seeds%20%2B%20user--level%20split-in%20progress-yellow)
+
+**可解释知识追踪（Knowledge Tracing）**：以 Deep Knowledge Tracing (DKT) 为序列
+基线，通过 BM25 词法检索 + sentence-transformer 语义编码把技能的先验知识注入模型，
+提升冷启动（稀疏交互）场景下“下一题答对概率”预测的稳健性，并为预测提供可追溯的
+教学语义理由。面向求职展示与可复现研究，代码、实验协议与文档一起交付。
+
+> **诚实声明**：本项目基线代码与数据加载器源自
+> [hcnoh/knowledge-tracing-collection-pytorch](https://github.com/hcnoh/knowledge-tracing-collection-pytorch)
+> （MIT 协议，版权归 Hyungcheol Noh），数据来自 ASSISTments 2009-2010 Skill
+> Builder 官方公开数据集。本项目不声称上述部分为原创，仅在基线之上增加 RAG
+> 架构与生产化工程。详见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
+
+## 架构
+
+```mermaid
+flowchart LR
+    subgraph Data["Data pipeline"]
+        CSV["ASSIST2009 skill_builder_data.csv<br/>(SHA256 pinned)"] --> LOADER["ASSIST2009 loader"]
+        LOADER --> SEQ["Per-user interaction sequences"]
+    end
+    subgraph KB["Knowledge module"]
+        KBJSON["math_knowledge_base.json"] --> BM25["BM25 lexical retriever"]
+        KBJSON --> ENC["all-MiniLM-L6-v2 encoder"]
+        ENC --> VEC["384-d per-skill vectors<br/>(cached per training run)"]
+    end
+    SEQ --> SPLIT["User-level train / val / test split"]
+    SPLIT --> TRAIN["DKT baseline<br/>or RAG-DKT"]
+    VEC --> RAGIN["Feature fusion"]
+    BM25 --> RAGIN
+    RAGIN --> TRAIN
+    TRAIN --> METRICS["AUC / loss<br/>JSON + CSV, committed"]
+    METRICS --> DASH["Streamlit diagnostic dashboard<br/>(real model output, Phase 3)"]
+```
+
+## 仓库结构
+
+```text
+.
+├── src/rag_kt/            # 可安装的 Python 包（models / data_loaders / retriever / cli）
+├── tests/                 # pytest 单元测试 + 端到端训练 smoke
+├── scripts/               # 数据下载、知识库构建等可复现脚本
+├── app/                   # Streamlit 诊断 dashboard
+├── experiments/           # 配置、结果指标（JSON/CSV 入库）、checkpoints/figures（忽略）
+├── docs/                  # 归属说明、复现协议
+├── archive/               # v1 原型与旧脚本（历史保留，非当前结果）
+├── data/                  # 数据集（git 忽略，下载脚本 + SHA256 校验）
+├── Dockerfile / docker-compose.yml
+└── .github/workflows/ci.yml   # lint + test + smoke
+```
+
+## 快速开始
+
+要求：Python 3.10+（推荐 3.12），[uv](https://docs.astral.sh/uv/)，约 4-8 GB
+磁盘用于依赖与数据集。
+
+```bash
+# 1. 安装依赖（含 matplotlib/seaborn 与开发工具）
+uv sync --extra dev
+
+# 2. 下载 ASSIST2009（约 79 MB，自动校验 SHA256）
+uv run python scripts/download_data.py
+
+# 3. 快速冒烟训练（1 epoch、限制用户数）
+uv run rag-kt train --model_name dkt --quick --max-users 200
+
+# 4. 查看环境与数据状态
+uv run rag-kt info
+```
+
+运行测试与代码检查：
+
+```bash
+make lint
+make test
+make smoke
+```
+
+Docker 一键运行：
+
+```bash
+docker compose build
+docker compose run --rm rag-kt train --model_name dkt --quick
+```
+
+## 复现协议
+
+实验基线在 Phase 1 落地并受测试约束，协议写在
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)，要点：
+
+- 按 **user_id** 划分 train/val/test，用户序列永不跨集合；
+- 固定全局 seed，每个配置至少 **3 个 seed**，报告 mean ± std；
+- 用 **val** 选模型/早停，**test 每 seed 只评估一次**；
+- 每次运行的配置、seed、数据校验和与指标写入
+  `experiments/results/.../*.json`（CSV 聚合表一并提交）；
+- `--quick` 用于冒烟，全量实验前必须先通过 quick 模式。
+
+## 结果
+
+Phase 2 完成后在此填入真实实验表（DKT vs RAG-DKT，100% 与稀疏数据场景，
+每个配置 ≥3 seeds，test 指标为最终一次评估结果）。在 Phase 2 之前不发布任何
+测试集数字，仓库内也不存在“48,000x”这类未经完整基准定义的性能声明。
+
+## 已知局限
+
+- 数据集是 2010 年前的初中数学技能数据，领域迁移需要替换知识库与数据加载器；
+- 语义编码使用 `all-MiniLM-L6-v2`，首次运行需从 Hugging Face 下载（约 90 MB）；
+- 当前 dashboard 为旧版 mock 界面，Phase 3 将替换为真实模型输出（禁止假 demo）；
+- `archive/` 中的旧脚本与旧图只作历史记录，不代表当前结果；
+- CPU 上全量训练较慢，推荐 Apple Silicon / CUDA 机器，并先用 `--quick`。
+
+## 归属与许可
+
+- 上游代码：[hcnoh/knowledge-tracing-collection-pytorch](https://github.com/hcnoh/knowledge-tracing-collection-pytorch)
+  (MIT, Copyright (c) 2022 Hyungcheol Noh)，许可文本保留于根目录
+  [LICENSE](LICENSE)，详细归属见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
+- 数据集：ASSISTments 2009-2010 Skill Builder（官方公开数据，使用需遵守
+  [ASSISTments 数据条款](https://sites.google.com/site/assistmentsdata/)）。
+- 本项目在 MIT 许可下发布。

@@ -1,0 +1,83 @@
+"""Command-line interface for RAG-KT."""
+
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+
+from rag_kt import __version__
+
+DEFAULT_CONFIG = (
+    Path(__file__).resolve().parent / "resources" / "configs" / "assist2009.json"
+)
+
+
+def _print_info() -> None:
+    from rag_kt.data_loaders.assist2009 import DATASET_DIR
+    from rag_kt.retriever import DEFAULT_KB_PATH
+
+    project_root = Path(__file__).resolve().parents[2]
+    data_dir = Path(os.environ.get("RAG_KT_DATA_DIR", DATASET_DIR))
+    csv_path = data_dir / "skill_builder_data.csv"
+    print(f"rag-kt version   : {__version__}")
+    print(f"project root     : {project_root}")
+    print(f"config           : {DEFAULT_CONFIG}")
+    print(f"knowledge base   : {DEFAULT_KB_PATH}")
+    print(f"data dir         : {data_dir}")
+    if csv_path.exists():
+        print(f"dataset          : {csv_path} ({csv_path.stat().st_size / 1e6:.1f} MB)")
+    else:
+        print("dataset          : MISSING - run `uv run python scripts/download_data.py`")
+
+
+def _cmd_train(args: argparse.Namespace) -> int:
+    from rag_kt.train import main as train_main
+
+    return train_main(
+        model_name=args.model_name,
+        dataset_name=args.dataset_name,
+        data_ratio=args.data_ratio,
+        quick=args.quick,
+        max_users=args.max_users,
+        config_path=args.config,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="rag-kt", description="RAG-KT CLI")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("version", help="print version and exit")
+    sub.add_parser("info", help="show environment and data status")
+
+    p_train = sub.add_parser("train", help="train / evaluate a model")
+    p_train.add_argument(
+        "--model_name", choices=["dkt", "rag_dkt"], default="dkt"
+    )
+    p_train.add_argument("--dataset_name", choices=["ASSIST2009"], default="ASSIST2009")
+    p_train.add_argument("--data_ratio", type=float, default=1.0)
+    p_train.add_argument("--quick", action="store_true", help="1 epoch smoke run")
+    p_train.add_argument(
+        "--max-users",
+        type=int,
+        default=None,
+        help="limit dataset to the first N users (for quick runs)",
+    )
+    p_train.add_argument("--config", type=Path, default=None)
+
+    args = parser.parse_args(argv)
+    if args.command == "version":
+        print(f"rag-kt {__version__}")
+        return 0
+    if args.command == "info":
+        _print_info()
+        return 0
+    if args.command == "train":
+        return _cmd_train(args)
+    parser.print_help()
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

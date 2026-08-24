@@ -1,0 +1,10 @@
+services:
+  rag-kt:
+    build: .
+    image: rag-kt:latest
+    command: ["train", "--model_name", "dkt", "--quick"]
+    environment:
+      RAG_KT_DATA_DIR: /app/data/ASSIST2009
+    volumes:
+      - ./data:/app/data
+      - ./experiments:/app/experiments
