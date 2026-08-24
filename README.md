@@ -84,9 +84,19 @@ make smoke
 Docker 一键运行：
 
 ```bash
-docker compose build
-docker compose run --rm rag-kt train --model_name dkt --quick
+docker compose up --build
 ```
+
+本地开发模式（两终端）：
+
+```bash
+uv run rag-kt serve          # 终端 1：推理 API http://127.0.0.1:8000
+uv run rag-kt dashboard      # 终端 2：Streamlit http://127.0.0.1:8501
+```
+
+dashboard 只渲染 API 的真实输出：模型元数据（含 val/test AUC）、指定学生的逐题
+预测曲线与单步诊断（目标技能 + MiniLM 最近邻技能）。API/checkpoint 缺失时页面
+直接报错，不存在 mock 回退。
 
 ## 复现协议
 
