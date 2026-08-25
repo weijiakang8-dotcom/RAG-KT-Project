@@ -5,6 +5,8 @@ __pycache__/
 build/
 dist/
 .venv/
+.venv
+.venv-*
 venv/
 env/
 
@@ -15,18 +17,33 @@ env/
 .coverage
 htmlcov/
 
-# Data and model artifacts (never commit)
+# ---- 原始数据与模型产物：一律不提交（许可证与体积原因） ----
 data/*
 !data/README.md
 !data/SHA256SUMS
+!data/manifests/
+!data/manifests/*.json
+!data/manifests/*.jsonl
+!data/manifests/*.sha256
+!data/dictionaries/
+!data/dictionaries/*.json
+# 治理后的真实数据派生表（parquet）不提交：Fitzpatrick17k 元数据属研究用途许可；
+# 只提交可公开的派生统计（质量报告 JSON 快照、演示报告 md）
+!data/governed/reports/
+!data/governed/reports/*
+!data/governed/quality_reports/*.json
 *.pkl
 *.pt
 *.pth
 *.ckpt
 *.log
 ckpts/
+models/
 experiments/figures/
+experiments/runs/
 experiments/results/**/quick/
+npy/
+npz/
 
 # OS / IDE / editor
 .DS_Store

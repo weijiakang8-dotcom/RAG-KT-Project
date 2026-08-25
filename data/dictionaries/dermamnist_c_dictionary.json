@@ -1,0 +1,110 @@
+[
+  {
+    "column":"lesion_id",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":7470,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"HAM_0000118; HAM_0002730; HAM_0001466",
+    "description":""
+  },
+  {
+    "column":"image_id",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":10015,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"ISIC_0027419; ISIC_0026769; ISIC_0025661",
+    "description":""
+  },
+  {
+    "column":"dx",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":7,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"nv(6705); mel(1113); bkl(1099); bcc(514); akiec(327); vasc(142)",
+    "description":""
+  },
+  {
+    "column":"dx_type",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":4,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"histo(5340); follow_up(3704); consensus(902); confocal(69)",
+    "description":""
+  },
+  {
+    "column":"age",
+    "dtype":"float64",
+    "n":10015,
+    "n_unique":18,
+    "n_missing":57,
+    "missing_rate":0.0057,
+    "min":0.0,
+    "max":85.0,
+    "top_values":"80.0; 75.0; 60.0",
+    "description":""
+  },
+  {
+    "column":"sex",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":3,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"male(5406); female(4552); unknown(57)",
+    "description":""
+  },
+  {
+    "column":"localization",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":15,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"scalp; ear; face",
+    "description":""
+  },
+  {
+    "column":"dataset",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":4,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"vidir_molemax(3954); vidir_modern(3363); rosendahl(2259); vienna_dias(439)",
+    "description":""
+  },
+  {
+    "column":"split",
+    "dtype":"str",
+    "n":10015,
+    "n_unique":3,
+    "n_missing":0,
+    "missing_rate":0.0,
+    "min":null,
+    "max":null,
+    "top_values":"train(8208); test(1232); val(575)",
+    "description":""
+  }
+]

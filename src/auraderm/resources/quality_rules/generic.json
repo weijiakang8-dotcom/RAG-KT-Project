@@ -1,0 +1,5 @@
+[
+  {"id": "naming_snake", "category": "consistency", "severity": "low", "check": "naming",
+   "columns": [], "params": {}, "description": "通用命名检查（对全部列）",
+   "suggestion": "统一 snake_case 命名"}
+]

@@ -1,3 +1,8 @@
+# AuraDerm docker compose：api + dashboard 两服务（本地交付形态）。
+# 注意：真实数据集（data/raw）体积较大且受许可证约束，不随镜像分发；
+# 容器内先 `auraderm synth` 生成演示数据即可体验治理/分析/工作台；
+# 预测模型需挂载本地训练产物（experiments/runs）。
+# 镜像构建与启动**未实测**（本地 Docker daemon 未运行），详见 README 未验证项。
 services:
   api:
     build:
@@ -5,19 +10,20 @@ services:
       args:
         BASE_IMAGE: ${BASE_IMAGE:-python:3.12-slim}
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
-    image: rag-kt:latest
+    image: auraderm:latest
     command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
-    environment:
-      RAG_KT_DATA_DIR: /app/data/ASSIST2009
-      RAG_KT_CHECKPOINT_ROOT: /app/experiments/checkpoints
-      RAG_KT_RESULTS_ROOT: /app/experiments/results
     volumes:
       - ./data:/app/data
+      - ./models:/app/models
       - ./experiments:/app/experiments
-      # Reuse the host Hugging Face model cache (avoids re-downloading MiniLM).
-      - ${HF_HOME:-${HOME}/.cache/huggingface}:/root/.cache/huggingface
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   dashboard:
     build:
@@ -25,11 +31,13 @@ services:
       args:
         BASE_IMAGE: ${BASE_IMAGE:-python:3.12-slim}
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
-    image: rag-kt:latest
-    command: ["dashboard", "--host", "0.0.0.0", "--port", "8501"]
-    environment:
-      RAG_KT_API_URL: http://api:8000
+    image: auraderm:latest
+    command: ["dashboard"]
     depends_on:
       - api
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./experiments:/app/experiments
     ports:
       - "8501:8501"

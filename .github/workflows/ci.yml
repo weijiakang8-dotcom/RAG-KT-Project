@@ -11,25 +11,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
-      - name: Ruff lint
-        run: uvx ruff check .
+      - name: Ruff check
+        run: uv run ruff check src tests
 
   test:
     runs-on: ubuntu-latest
+    needs: lint
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
       - name: Install dependencies
         run: uv sync --frozen --extra dev
-      - name: Unit tests
-        run: uv run pytest -m "not smoke"
+      - name: Unit & integration tests (synthetic data, no network downloads)
+        run: uv run pytest -m "not slow" -q
 
   smoke:
     runs-on: ubuntu-latest
+    needs: lint
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
       - name: Install dependencies
         run: uv sync --frozen --extra dev
-      - name: End-to-end training smoke (synthetic data)
-        run: uv run pytest -m smoke
+      - name: End-to-end smoke (synthetic pipeline + tiny model)
+        run: uv run pytest -m smoke -q

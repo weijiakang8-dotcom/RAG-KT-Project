@@ -1,0 +1,120 @@
+{
+  "dermamnist_c": {
+    "2024-06-11": {
+      "dataset": "dermamnist_c",
+      "version": "2024-06-11",
+      "source_urls": [
+        "https://zenodo.org/records/12739457",
+        "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main"
+      ],
+      "license": "CC BY-NC 4.0（数据集）；Apache-2.0（代码）；原始图像源 HAM10000 为 CC BY-NC 4.0",
+      "fetched_at": "2026-08-25T12:30:10+0800",
+      "notes": "DermaMNIST-C 修正版（Nature Scientific Data 2025, doi:10.1038/s41597-025-04382-5）",
+      "files": [
+        {
+          "name": "dermamnist_corrected_28.npz",
+          "sha256": "c3d9cbd9008a0dcb76943d5cf38681bdc5166effc79f9e215657b859b9226aa8",
+          "md5": null,
+          "size": 20698236,
+          "url": "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main/DermaMNIST/DermaMNIST_Analysis/NPZ_files/dermamnist_corrected_28.npz",
+          "role": "data",
+          "local_path": "dermamnist_c/dermamnist_corrected_28.npz"
+        },
+        {
+          "name": "dermamnist_original.npz",
+          "sha256": "1a309fec2e33bb6aba88e7d078e5ccbb9736c84a0b415ac197eb3c8fa331e050",
+          "md5": null,
+          "size": 19725078,
+          "url": "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main/DermaMNIST/DermaMNIST_Analysis/NPZ_files/dermamnist_original.npz",
+          "role": "data",
+          "local_path": "dermamnist_c/dermamnist_original.npz"
+        },
+        {
+          "name": "dermamnist_extended_28.npz",
+          "sha256": "eec0a99d4cabc5b9082433bc94b54947651b90178806294762f33b10a46c7b31",
+          "md5": null,
+          "size": 24608820,
+          "url": "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main/DermaMNIST/DermaMNIST_Analysis/NPZ_files/dermamnist_extended_28.npz",
+          "role": "data",
+          "local_path": "dermamnist_c/dermamnist_extended_28.npz"
+        },
+        {
+          "name": "combined_metadata_corrected.csv",
+          "sha256": "f618961fbf82ad1ade72ff50156ff126f0a854a48d379862b870658cb73ccc5a",
+          "md5": null,
+          "size": 747932,
+          "url": "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main/DermaMNIST/DermaMNIST_Analysis/CSV_files/combined_metadata_corrected.csv",
+          "role": "metadata",
+          "local_path": "dermamnist_c/combined_metadata_corrected.csv"
+        },
+        {
+          "name": "README.md",
+          "sha256": "6be5978892e8e18cdf4ca13d61a5f552942fb0b6fccaaac7c9885b0099441539",
+          "md5": null,
+          "size": 7566,
+          "url": "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main/README.md",
+          "role": "doc",
+          "local_path": "dermamnist_c/README.md"
+        },
+        {
+          "name": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "md5": null,
+          "size": 11357,
+          "url": "https://raw.githubusercontent.com/kakumarabhishek/Corrected-Skin-Image-Datasets/main/LICENSE",
+          "role": "doc",
+          "local_path": "dermamnist_c/LICENSE"
+        }
+      ]
+    }
+  },
+  "fitzpatrick17k_atlas": {
+    "2024-08": {
+      "dataset": "fitzpatrick17k_atlas",
+      "version": "2024-08",
+      "source_urls": [
+        "https://github.com/mattgroh/fitzpatrick17k",
+        "https://hf-mirror.com/datasets/spycoder/fitzpatrick/resolve/main/data/train-00000-of-00001.parquet",
+        "https://atlasdermatologico.com.br"
+      ],
+      "license": "研究用途（Fitzpatrick17k 作者声明，禁止再分发）；图像源站 atlasdermatologico.com.br",
+      "fetched_at": "2026-08-25T12:30:17+0800",
+      "notes": "atlas 子集 3905 张元数据；已下载图像 3905 张（md5 逐张校验）；dermaamin.com 主源已暂停服务，Google Drive 官方副本在本网络不可达",
+      "files": [
+        {
+          "name": "metadata.parquet",
+          "sha256": "fc049d240bef0910eb56acfdc56fbf28769f69b70a2769707c095cf7a9b768e2",
+          "md5": null,
+          "size": 1796622,
+          "url": "https://hf-mirror.com/datasets/spycoder/fitzpatrick/resolve/main/data/train-00000-of-00001.parquet",
+          "role": "metadata",
+          "local_path": "fitzpatrick17k_atlas/metadata.parquet"
+        }
+      ]
+    }
+  },
+  "ham10000": {
+    "2018-11-02": {
+      "dataset": "ham10000",
+      "version": "2018-11-02",
+      "source_urls": [
+        "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/DBW86T",
+        "https://hf-mirror.com/datasets/Nagabu/HAM10000/resolve/main/data/train-00000-of-00001.parquet"
+      ],
+      "license": "CC BY-NC 4.0",
+      "fetched_at": "2026-08-25T12:30:17+0800",
+      "notes": "HF 镜像（Nagabu/HAM10000），7,818 张内嵌图像；与官方 Dataverse 同源；用于分辨率消融",
+      "files": [
+        {
+          "name": "ham10000.parquet",
+          "sha256": "ffab727bc617b55f501d7ade593cfb307d03986867a2b636a6a22506290bfb3a",
+          "md5": null,
+          "size": 455957725,
+          "url": "https://hf-mirror.com/datasets/Nagabu/HAM10000/resolve/main/data/train-00000-of-00001.parquet",
+          "role": "data",
+          "local_path": "ham10000/ham10000.parquet"
+        }
+      ]
+    }
+  }
+}

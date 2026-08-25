@@ -1,34 +1,56 @@
-.PHONY: setup lint test smoke train experiment download-data serve dashboard docker-build docker-up
+# AuraDerm Makefile
+.PHONY: install lint test smoke download verify synth govern dict quality train baseline external report serve dashboard docker demo
 
-setup:
+install:
 	uv sync --extra dev
 
 lint:
-	uv run ruff check .
+	uv run ruff check src tests
 
 test:
-	uv run pytest -m "not smoke"
+	uv run pytest -m "not slow"
 
 smoke:
 	uv run pytest -m smoke
 
+download:
+	uv run auraderm download
+
+verify:
+	uv run auraderm verify
+
+synth:
+	uv run auraderm synth
+
+govern:
+	uv run auraderm govern
+
+dict:
+	uv run auraderm dict-all
+
+quality:
+	uv run auraderm quality clinic_operations
+
 train:
-	uv run rag-kt train --model_name dkt
+	uv run auraderm train --model-name efficientnet_b0 --epochs 12 --seeds 42,2024,7
 
-experiment:
-	uv run rag-kt train --model_name dkt --seeds 42 2024 7
+baseline:
+	uv run auraderm baseline-metadata
 
-download-data:
-	uv run python scripts/download_data.py
+external:
+	uv run auraderm external-eval $(RUN_ID)
 
-docker-build:
-	docker compose build
-
-docker-up:
-	docker compose up --build
+report:
+	uv run auraderm report
 
 serve:
-	uv run rag-kt serve
+	uv run auraderm serve
 
 dashboard:
-	uv run rag-kt dashboard
+	uv run auraderm dashboard
+
+docker:
+	docker compose up --build
+
+demo:
+	./scripts/run_demo.sh

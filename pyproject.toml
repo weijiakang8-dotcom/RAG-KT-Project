@@ -3,45 +3,60 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "rag-kt"
-version = "1.0.0"
-description = "Retrieval-Augmented Knowledge Tracing: interpretable, cold-start-friendly student mastery prediction on ASSISTments data"
+name = "auraderm"
+version = "0.1.0"
+description = "AuraDerm: medical aesthetics data governance & analytics platform — quality-first data pipelines, role-based analytics workbench, and an honest, reproducible skin-lesion malignancy risk-stratification model on public dermatology data"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = "MIT"
-authors = [{ name = "RAG-KT Contributors" }]
+authors = [{ name = "AuraDerm Contributors" }]
 keywords = [
-    "knowledge-tracing",
-    "education-ai",
-    "retrieval-augmented",
-    "deep-learning",
-    "assistments",
-    "interpretable-ml",
+    "data-governance",
+    "data-quality",
+    "medical-aesthetics",
+    "dermatology",
+    "mlops",
+    "fastapi",
+    "streamlit",
+    "duckdb",
+    "polars",
+    "reproducible-ml",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Topic :: Education",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
     "torch>=2.1",
+    "torchvision>=0.16",
     "numpy>=1.26",
     "pandas>=2.0",
+    "polars>=1.0",
+    "duckdb>=1.0",
+    "pyarrow>=15.0",
     "scikit-learn>=1.3",
-    "sentence-transformers>=2.5",
-    "rank-bm25>=0.2.2",
-    "streamlit>=1.30",
-    "matplotlib>=3.7",
-    "seaborn>=0.13",
+    "xgboost>=2.0",
+    "pandera>=0.20",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.0",
     "fastapi>=0.110",
     "uvicorn>=0.27",
     "httpx>=0.27",
+    "streamlit>=1.30",
+    "matplotlib>=3.7",
+    "seaborn>=0.13",
+    "pillow>=10.0",
+    "openpyxl>=3.1",
+    "typer>=0.12",
+    "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
@@ -51,26 +66,29 @@ dev = [
 ]
 
 [project.scripts]
-rag-kt = "rag_kt.cli:main"
+auraderm = "auraderm.cli:main"
 
 [project.urls]
 Repository = "https://github.com/weijiakang8-dotcom/RAG-KT-Project"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rag_kt"]
+packages = ["src/auraderm"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-extend-exclude = ["archive"]
+extend-exclude = ["legacy", "archive", "experiments"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+ignore = ["B008"]  # FastAPI/typer 的 Depends/Annotated 用法
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
 markers = [
-    "smoke: end-to-end training smoke test (real pipeline on synthetic data)",
+    "slow: full-scale experiments (skipped in CI)",
+    "smoke: end-to-end smoke test on synthetic data (runs in CI)",
+    "realdata: requires real dataset downloads",
 ]

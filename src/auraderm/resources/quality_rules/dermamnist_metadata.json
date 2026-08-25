@@ -1,0 +1,23 @@
+[
+  {"id": "missing_age", "category": "completeness", "severity": "low", "check": "missing_rate",
+   "columns": ["age"], "params": {"max_rate": 0.02}, "description": "年龄缺失率",
+   "suggestion": "保留缺失并记录"},
+  {"id": "dup_image", "category": "uniqueness", "severity": "high", "check": "unique_subset",
+   "columns": ["image_id"], "params": {}, "description": "图像主键唯一",
+   "suggestion": "按 image_id 去重"},
+  {"id": "category_dx", "category": "consistency", "severity": "high", "check": "category_in",
+   "columns": ["dx"], "params": {"values": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]},
+   "description": "诊断枚举", "suggestion": "标准化诊断编码"},
+  {"id": "category_dxtype", "category": "consistency", "severity": "medium", "check": "category_in",
+   "columns": ["dx_type"], "params": {"values": ["histo", "follow_up", "consensus", "confocal"]},
+   "description": "诊断依据枚举", "suggestion": "标准化诊断依据"},
+  {"id": "category_split", "category": "consistency", "severity": "high", "check": "category_in",
+   "columns": ["split"], "params": {"values": ["train", "val", "test"]},
+   "description": "划分枚举", "suggestion": "修复划分标记"},
+  {"id": "range_age", "category": "validity", "severity": "low", "check": "range",
+   "columns": ["age"], "params": {"min": 0, "max": 120}, "description": "年龄范围",
+   "suggestion": "修正越界值"},
+  {"id": "missing_sex", "category": "completeness", "severity": "low", "check": "missing_rate",
+   "columns": ["sex"], "params": {"max_rate": 0.02}, "description": "性别缺失率",
+   "suggestion": "保留 unknown 标记"}
+]
