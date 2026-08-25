@@ -182,7 +182,6 @@ dashboard 只渲染 API 的真实输出：模型元数据（含 val/test AUC）�
 
 - 数据集是 2010 年前的初中数学技能数据，领域迁移需要替换知识库与数据加载器；
 - 语义编码使用 `all-MiniLM-L6-v2`，首次运行需从 Hugging Face 下载（约 90 MB）；
-- 当前 dashboard 为旧版 mock 界面，Phase 3 将替换为真实模型输出（禁止假 demo）；
 - `archive/` 中的旧脚本与旧图只作历史记录，不代表当前结果；
 - CPU 上全量训练较慢，推荐 Apple Silicon / CUDA 机器，并先用 `--quick`。
 
