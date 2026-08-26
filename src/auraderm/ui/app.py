@@ -923,7 +923,7 @@ st.sidebar.markdown(
     """
     <div style="padding:12px 8px">
       <div style="font-size:22px;font-weight:800">🩺 AuraDerm</div>
-      <div style="font-size:12px;color:#888">医美机构数据平台</div>
+      <div style="font-size:12px;color:#888">医美机构数据平台 · 界面 v3</div>
     </div>
     """, unsafe_allow_html=True)
 st.sidebar.caption(f"v{__version__} · 演示数据模式")
