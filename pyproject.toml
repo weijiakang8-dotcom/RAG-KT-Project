@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "AuraDerm: medical aesthetics data governance & analytics platform — quality-first data pipelines, role-based analytics workbench, and an honest, reproducible skin-lesion malignancy risk-stratification model on public dermatology data"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
-license = "MIT"
+license = "Apache-2.0"
 authors = [{ name = "AuraDerm Contributors" }]
 keywords = [
     "data-governance",
@@ -26,7 +26,7 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",

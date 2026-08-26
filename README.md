@@ -6,7 +6,7 @@
 > **不是诊断系统，不替代医生，不直接向患者提供诊断或治疗建议。**
 
 ![CI](https://img.shields.io/github/actions/workflow/status/weijiakang8-dotcom/AuraDerm/ci.yml?branch=main)
-![License](https://img.shields.io/badge/license-MIT-blue)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
 ![Tests](https://img.shields.io/badge/tests-78%20passed-brightgreen)
 ![Real Data](https://img.shields.io/badge/real%20data-DermaMNIST--C%202024-blue)
@@ -442,6 +442,6 @@ docker compose up --build
 
 ## 许可证
 
-- 本项目代码：MIT（见 [LICENSE](LICENSE)）；
+- 本项目代码：Apache License 2.0（见 [LICENSE](LICENSE)）；
 - 数据集与上游代码许可：见 [docs/DATA_CARD.md](docs/DATA_CARD.md)（DermaMNIST-C 数据 CC BY-NC 4.0、代码 Apache-2.0；Fitzpatrick17k 研究用途；HAM10000 CC BY-NC 4.0）；
 - 本项目不提交任何受许可约束的原始数据文件。
