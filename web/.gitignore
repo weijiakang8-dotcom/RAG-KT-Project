@@ -1,0 +1,4 @@
+node_modules
+# dist 提交（演示友好：clone 后无需 npm install）
+*.log
+.DS_Store

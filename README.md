@@ -295,7 +295,17 @@ uv sync --extra dev
 
 LLM 增强（可选）：设置 `AURADERM_LLM_ENABLED/AURADERM_LLM_BASE_URL/AURADERM_LLM_API_KEY/AURADERM_LLM_MODEL` 或 `.env`；无 key 时自动降级。
 
-## 14. API 示例
+## 14. React 前端（主界面）
+
+- 主界面为 **React + Ant Design + ECharts**（`web/`），构建产物 `web/dist` 已随仓库提交：
+  启动 API 后直接访问 **http://127.0.0.1:8000** 即是前端（无需 npm install）；
+- 页面：角色登录 / 经营驾驶舱（KPI + 营收趋势 + 生命周期漏斗 + 预约分布）/ 数据体检中心 /
+  数据接入 / AI 助手（SSE 流式）/ 皮肤评估助手；
+- 开发模式：`cd web && npm install && npm run dev`（Vite 代理 /api 到 127.0.0.1:8000）；
+- 重新构建：`./scripts/build_web.sh`（node_modules 在 ~/auraderm-runtime，避开 iCloud）；
+- Streamlit 工作台仍可用：`auraderm dashboard`（http://127.0.0.1:8501），作为备选界面。
+
+## 15. API 示例
 
 ```bash
 # 健康检查

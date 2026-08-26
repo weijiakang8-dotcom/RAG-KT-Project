@@ -257,6 +257,50 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
         return client.answer_metric_question(body.question, all_metrics)
 
+    @app.post("/api/v1/llm/stream")
+    def llm_stream(body: MetricQuestion):
+        """流式指标问答（SSE）：data: {"chunk"|"meta"|"done"}。"""
+        from starlette.responses import StreamingResponse  # noqa: PLC0415
+
+        def gen():
+            from auraderm.analytics import metrics as M2  # noqa: PLC0415
+            from auraderm.llm.client import make_client  # noqa: PLC0415
+
+            client = make_client(s)
+            all_metrics = {
+                "patient": M2.customer_summary(), "procedure": M2.treatments_summary(),
+                "satisfaction": M2.followups_summary(), "conversion": M2.conversion_summary(),
+                "monthly": M2.monthly_trends(), "quality": M2.quality_trend(),
+                "lifecycle": M2.customer_lifecycle(),
+            }
+            for chunk, meta in client.answer_metric_question_stream(body.question, all_metrics):
+                if meta is not None:
+                    yield f"data: {json.dumps({'meta': meta}, ensure_ascii=False)}\n\n"
+                elif chunk:
+                    yield f"data: {json.dumps({'chunk': chunk}, ensure_ascii=False)}\n\n"
+            yield "data: {\"done\": true}\n\n"
+
+        return StreamingResponse(gen(), media_type="text/event-stream")
+
+    @app.post("/api/quality/fix")
+    def api_quality_fix() -> dict:
+        """执行一键修复（确定性标准化），返回修复后的各实体体检结果。"""
+        import polars as pl  # noqa: PLC0415
+
+        from auraderm.governance.engine import QualityEngine  # noqa: PLC0415
+        from auraderm.governance.fixes import run_standardization  # noqa: PLC0415
+
+        fixed = run_standardization()
+        tables = {name: pl.read_parquet(p) for name, p in fixed.items()}
+        results = {}
+        for name in CANONICAL_ENTITIES:
+            if name in tables:
+                report = QualityEngine("clinic_canonical").run(
+                    tables[name], f"{name}(修复后)", tables=tables, entity=name, phase="after")
+                results[name] = {"score": report.score, "status": report.status,
+                                 "summary": report.summary}
+        return {"fixed_tables": list(fixed.keys()), "after": results}
+
     @app.post("/api/v1/llm/explain-issue")
     def explain_issue(body: IssueExplain) -> dict:
         from auraderm.llm.client import make_client  # noqa: PLC0415
@@ -512,6 +556,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         return M.customer_lifecycle()
 
+    @app.get("/api/analytics/conversion")
+    def api_analytics_conversion() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.conversion_summary()
+
+    @app.get("/api/analytics/monthly")
+    def api_analytics_monthly() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.monthly_trends()
+
     @app.get("/api/analytics/quality")
     def api_analytics_quality() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
@@ -685,6 +741,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         return {"model_card_markdown": text, "disclaimer": DISCLAIMER,
                 "positioning": "皮肤镜域内验证案例；不是临床诊断系统。"}
+
+    # ---------------- React 前端（web/dist，SPA） ----------------
+    from fastapi.responses import FileResponse  # noqa: PLC0415
+    from fastapi.staticfiles import StaticFiles  # noqa: PLC0415
+
+    dist_candidates = [s.root_dir / "web" / "dist",
+                       Path(__file__).resolve().parents[3] / "web" / "dist"]
+    web_dist = next((p for p in dist_candidates if (p / "index.html").exists()), None)
+    if web_dist:
+        logger.info("React 前端已挂载: %s", web_dist)
+        if (web_dist / "assets").exists():
+            app.mount("/assets", StaticFiles(directory=web_dist / "assets"), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def spa(full_path: str) -> Any:
+            target = (web_dist / full_path) if full_path else web_dist / "index.html"
+            if full_path and target.is_file():
+                return FileResponse(target)
+            return FileResponse(web_dist / "index.html")
 
     return app
 
