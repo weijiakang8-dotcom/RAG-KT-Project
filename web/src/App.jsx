@@ -2,12 +2,13 @@ import React, { useState } from 'react'
 import { ConfigProvider, Layout, Menu, Typography, Space, Dropdown, Avatar } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
 import zhCN from 'antd/locale/zh_CN'
-import Login from './views/Login.jsx'
-import Dashboard from './views/Dashboard.jsx'
-import Health from './views/Health.jsx'
-import Assistant from './views/Assistant.jsx'
-import Ingest from './views/Ingest.jsx'
-import Clinic from './views/Clinic.jsx'
+import { lazy, Suspense } from 'react'
+const Login = lazy(() => import('./views/Login.jsx'))
+const Dashboard = lazy(() => import('./views/Dashboard.jsx'))
+const Health = lazy(() => import('./views/Health.jsx'))
+const Assistant = lazy(() => import('./views/Assistant.jsx'))
+const Ingest = lazy(() => import('./views/Ingest.jsx'))
+const Clinic = lazy(() => import('./views/Clinic.jsx'))
 import { ACCOUNTS } from './api.js'
 
 const { Sider, Header, Content } = Layout
@@ -24,7 +25,7 @@ export default function App() {
   const [auth, setAuth] = useState(() => JSON.parse(sessionStorage.getItem('auraderm_auth') || 'null'))
   const [page, setPage] = useState('dashboard')
 
-  if (!auth) return <Login onLogin={setAuth} />
+  if (!auth) return <Suspense fallback={null}><Login onLogin={setAuth} /></Suspense>
 
   const pages = ACCOUNTS[auth.account].pages
   const current = pages.includes(page) ? page : pages[0]
@@ -79,7 +80,9 @@ export default function App() {
             </Space>
           </Header>
           <Content style={{ padding: 28, background: '#F7F7F8', maxWidth: 1500, width: '100%', margin: '0 auto' }}>
-            {MENU[current].el}
+            <Suspense fallback={<div style={{ textAlign: 'center', padding: 80, color: '#A1A1AA' }}>加载中…</div>}>
+              {MENU[current].el}
+            </Suspense>
           </Content>
         </Layout>
       </Layout>

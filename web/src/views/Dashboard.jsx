@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Row, Col, Card, Statistic, Spin, Alert } from 'antd'
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { LineChart, PieChart, FunnelChart } from 'echarts/charts'
+import { TitleComponent, TooltipComponent, GridComponent, LegendComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+echarts.use([LineChart, PieChart, FunnelChart, TitleComponent, TooltipComponent, GridComponent, LegendComponent, CanvasRenderer])
 import { getOverview, getMonthly, getLifecycle, getAppointments } from '../api.js'
 
 const INK = ['#18181B', '#B45309', '#57534E', '#78716C', '#A8A29E', '#44403C']

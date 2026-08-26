@@ -92,6 +92,9 @@ def test_analytics_endpoints(client):
 
 def test_analytics_formula(client):
     """手工构造预约表验证到诊率公式（覆盖 governed 优先读取）。"""
+    from auraderm.api.app import clear_metric_cache
+
+    clear_metric_cache()
     import polars as pl
 
     from auraderm.config import get_settings

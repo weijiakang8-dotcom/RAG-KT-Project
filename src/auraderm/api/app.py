@@ -34,6 +34,24 @@ def _count_rows(p: Path) -> int:
     return 0
 
 _model_cache: dict[str, Any] = {}
+_metric_cache: dict[str, tuple[float, Any]] = {}
+
+
+def clear_metric_cache() -> None:
+    """清空指标 TTL 缓存（测试与治理后强制刷新用）。"""
+    _metric_cache.clear()
+
+
+def _cached(key: str, fn, ttl: float = 30.0) -> Any:
+    import time as _time  # noqa: PLC0415
+
+    now = _time.time()
+    hit = _metric_cache.get(key)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    val = fn()
+    _metric_cache[key] = (now, val)
+    return val
 
 
 def _latest_model_dir() -> Path | None:
@@ -102,6 +120,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                   lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins,
                        allow_methods=["*"], allow_headers=["*"])
+    # gzip：静态资源与 API 响应压缩（前端 bundle 2.1MB → ~500KB）
+    from fastapi.middleware.gzip import GZipMiddleware  # noqa: PLC0415
+
+    app.add_middleware(GZipMiddleware, minimum_size=500)
+
 
     # ---------------- 健康检查 ----------------
     @app.get("/health")
@@ -524,55 +547,55 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_analytics_overview() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.overview()
+        return _cached("api_analytics_overview", lambda: M.overview())
 
     @app.get("/api/analytics/appointments")
     def api_analytics_appointments() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.appointments_summary()
+        return _cached("api_analytics_appointments", lambda: M.appointments_summary())
 
     @app.get("/api/analytics/treatments")
     def api_analytics_treatments() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.treatments_summary()
+        return _cached("api_analytics_treatments", lambda: M.treatments_summary())
 
     @app.get("/api/analytics/followups")
     def api_analytics_followups() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.followups_summary()
+        return _cached("api_analytics_followups", lambda: M.followups_summary())
 
     @app.get("/api/analytics/customers")
     def api_analytics_customers() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.customer_summary()
+        return _cached("api_analytics_customers", lambda: M.customer_summary())
 
     @app.get("/api/analytics/lifecycle")
     def api_analytics_lifecycle() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.customer_lifecycle()
+        return _cached("api_analytics_lifecycle", lambda: M.customer_lifecycle())
 
     @app.get("/api/analytics/conversion")
     def api_analytics_conversion() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.conversion_summary()
+        return _cached("api_analytics_conversion", lambda: M.conversion_summary())
 
     @app.get("/api/analytics/monthly")
     def api_analytics_monthly() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.monthly_trends()
+        return _cached("api_analytics_monthly", lambda: M.monthly_trends())
 
     @app.get("/api/analytics/quality")
     def api_analytics_quality() -> dict:
         from auraderm.analytics import metrics as M  # noqa: PLC0415
 
-        return M.quality_trend()
+        return _cached("api_analytics_quality", lambda: M.quality_trend())
 
     # ---------------- 预测 ----------------
     def _save_prediction(kind: str, payload: dict) -> dict:
