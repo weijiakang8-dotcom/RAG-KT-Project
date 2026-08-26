@@ -1,5 +1,5 @@
 # AuraDerm Makefile
-.PHONY: install lint test smoke download verify synth govern dict quality train train-conversion predict-record baseline external report serve dashboard docker demo
+.PHONY: install lint test smoke download verify synth govern dict quality train train-conversion predict-record baseline external report serve dashboard docker demo stress
 
 install:
 	uv sync --extra dev
@@ -60,3 +60,6 @@ docker:
 
 demo:
 	./scripts/run_demo.sh
+
+stress:
+	uv run python scripts/stress_test.py --rounds $(ROUNDS)

@@ -25,6 +25,7 @@
 | `GET /api/quality/{run_id}` | run 详情（评分/维度/状态/结果） |
 | `GET /api/quality/{run_id}/issues` | 问题台账（failed/warning） |
 | `GET /api/quality/{run_id}/report` | Markdown 质量报告 |
+| `POST /api/quality/fix` | 一键修复（确定性标准化）→ 返回各实体修复后体检结果 |
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/quality/run \
@@ -42,7 +43,11 @@ curl -X POST http://127.0.0.1:8000/api/quality/run \
 | `GET /api/analytics/followups` | 复诊率/满意度/不良反应率 |
 | `GET /api/analytics/customers` | 客户统计 |
 | `GET /api/analytics/lifecycle` | 客户生命周期漏斗 |
+| `GET /api/analytics/conversion` | 咨询转化指标 |
+| `GET /api/analytics/monthly` | 月度趋势 |
 | `GET /api/analytics/quality` | 质量趋势 |
+
+> 指标端点带 30s TTL 缓存（页面刷新不再重复查询 DuckDB）。
 
 ## 预测
 
@@ -61,6 +66,14 @@ curl -X POST http://127.0.0.1:8000/api/quality/run \
 | `GET /api/models/{model_id}/metrics` | 评估指标 |
 | `GET /api/explanations/{prediction_id}` | 预测记录 + Grad-CAM（图像预测） |
 | `GET /api/model-card` | 模型卡（Markdown + 定位声明） |
+
+## LLM 增强
+
+| 端点 | 说明 |
+| --- | --- |
+| `POST /api/v1/llm/metric-question` | 指标问答（LLM 或模板降级，响应含 `source`） |
+| `POST /api/v1/llm/stream` | **SSE 流式指标问答**：`data: {"chunk"|"meta"|"done"}`（React AI 助手使用） |
+| `POST /api/v1/llm/explain-issue` | 数据问题解释（LLM 或模板） |
 
 ## 错误码约定
 
