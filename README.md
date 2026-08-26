@@ -1,16 +1,18 @@
 # AuraDerm 🩺 医美机构数据治理与分析平台
 
 > **A medical-aesthetics data governance & analytics platform with an honest, reproducible skin-lesion risk-stratification model.**
-> 面向医疗美容机构内部的数据治理、经营分析与业务辅助预测系统——先把数据管好、把问题找出来，再把预测做成可验证的辅助工具。
+> 面向医疗美容机构内部的数据接入、治理、质量监控、经营分析与机器学习辅助决策的**平台原型**——
+> 先把数据管好、把问题找出来，再把预测做成可验证、可解释、诚实的辅助工具。
+> **不是诊断系统，不替代医生，不直接向患者提供诊断或治疗建议。**
 
 ![CI](https://img.shields.io/github/actions/workflow/status/weijiakang8-dotcom/RAG-KT-Project/ci.yml?branch=main)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
-![Tests](https://img.shields.io/badge/tests-41%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-63%20passed-brightgreen)
 ![Real Data](https://img.shields.io/badge/real%20data-DermaMNIST--C%202024-blue)
 ![Synthetic](https://img.shields.io/badge/demo%20data-synthetic%2C%20clearly%20marked-orange)
 
-> ⚠️ **医疗安全声明**：本平台是**医美机构内部的数据治理与业务辅助工具**，不是医疗诊断系统。预测输出不构成诊断或治疗建议，需专业人员复核；演示数据为合成数据。详见 [docs/COMPLIANCE.md](docs/COMPLIANCE.md)。
+> ⚠️ **医疗安全声明**：本平台是**医美机构内部的数据治理与业务辅助工具**，不是医疗诊断系统。预测输出不构成诊断或治疗建议，需专业人员复核；演示数据为合成数据（synthetic=true）。详见 [docs/compliance.md](docs/compliance.md)。
 
 ---
 
@@ -18,28 +20,30 @@
 
 1. [一句话定位与业务背景](#1-一句话定位与业务背景)
 2. [解决的问题与目标用户](#2-解决的问题与目标用户)
-3. [系统截图与架构图](#3-系统截图与架构图)
-4. [技术栈与选型理由](#4-技术栈与选型理由)
-5. [数据集与许可](#5-数据集与许可)
-6. [真实数据 / 合成数据边界](#6-真实数据--合成数据边界)
-7. [预测任务与模型结果](#7-预测任务与模型结果)
-8. [数据质量指标](#8-数据质量指标)
-9. [业务价值](#9-业务价值)
-10. [快速开始（本地）](#10-快速开始本地)
-11. [API 示例](#11-api-示例)
-12. [测试 / 复现 / CI](#12-测试--复现--ci)
-13. [Docker 与公网 Demo](#13-docker-与公网-demo)
-14. [医疗安全边界](#14-医疗安全边界)
-15. [失败、限制与未验证项](#15-失败限制与未验证项)
-16. [未来计划](#16-未来计划)
-17. [原 RAG-KT 迁移说明](#17-原-rag-kt-迁移说明)
-18. [文档索引](#18-文档索引)
+3. [平台架构与数据流](#3-平台架构与数据流)
+4. [六角色工作台](#4-六角色工作台)
+5. [数据治理闭环](#5-数据治理闭环)
+6. [业务指标（合成演示）](#6-业务指标合成演示)
+7. [技术栈与选型理由](#7-技术栈与选型理由)
+8. [数据集与许可](#8-数据集与许可)
+9. [真实数据 / 合成数据边界](#9-真实数据--合成数据边界)
+10. [机器学习案例](#10-机器学习案例)
+11. [数据质量指标（治理闭环）](#11-数据质量指标治理闭环)
+12. [业务价值](#12-业务价值)
+13. [快速开始（本地）](#13-快速开始本地)
+14. [API 示例](#14-api-示例)
+15. [测试 / 复现 / CI](#15-测试--复现--ci)
+16. [Docker 与公网 Demo](#16-docker-与公网-demo)
+17. [医疗安全边界](#17-医疗安全边界)
+18. [失败、限制与未验证项](#18-失败限制与未验证项)
+19. [未来计划](#19-未来计划)
+20. [原 RAG-KT 迁移说明](#20-原-rag-kt-迁移说明)
+21. [文档索引](#21-文档索引)
 
----
 
 ## 1. 一句话定位与业务背景
 
-**AuraDerm** 为医疗美容机构提供"统一数据治理底座 + 角色化工作台 + 一个深度预测任务 + 多个轻量分析模块"。
+**AuraDerm** 为医疗美容机构提供"统一数据治理底座 + 六角色化工作台 + 一个真实影像验证案例 + 一个合成业务演示任务 + 多个轻量分析模块"。
 
 医美机构的现实痛点：
 
@@ -48,41 +52,49 @@
 - 面诊中皮肤病变（痣、色斑、可疑病灶）高频出现，**缺乏结构化的风险初筛与转诊辅助**；
 - 数据"进得来"却"管不好、用不起来"。
 
-AuraDerm 用一条**确定性、可复现、可审计**的流水线解决以上问题：接入 → 检测 → 评分 → 修复 → 血缘，
-并在同一平台上提供一个**真实公开数据训练、严格评估**的皮肤病变恶性风险分层模型。
+AuraDerm 用一条**确定性、可复现、可审计**的流水线解决以上问题：
+**数据接入 → 标准化 → 质量检测 → 治理与修复 → 版本与血缘 → 指标分析 → 预测 → 解释 → 角色化工作台 → 报告导出**，
+并在同一平台上提供**真实公开数据训练、严格评估**的皮肤病变恶性风险分层案例（域内验证，非诊断）。
 
 ## 2. 解决的问题与目标用户
 
 | 角色 | 解决的问题 |
 | --- | --- |
-| 管理者 | 经营指标总览、数据质量趋势、模型健康度 |
-| 运营/数据人员 | 数据接入、质量报告、问题台账与修复、字典、血缘审计 |
-| 咨询师/客服 | 客户统计、满意度、转化分析、自然语言指标问答 |
-| 医生/专业人员 | 皮肤病变风险初筛（概率 + 复核建议）、模型评估与公平性报告 |
-| 技术人员 | 数据版本、实验登记、API 状态、LLM 降级状态 |
+| 管理者 | 经营指标总览、数据质量趋势、模型健康度、预测名单 |
+| 运营/数据人员 | 数据接入、质量报告、问题台账与修复闭环、字典、血缘审计 |
+| 咨询师/客服 | 合成客户跟进、转化概率与跟进建议（仅合成演示） |
+| 医生/专业人员 | 皮肤病变风险初筛（概率 + 复核建议）、模型评估、Grad-CAM |
+| 技术人员 | 数据版本、实验登记、API 状态、schema、审计日志 |
 
-## 3. 系统截图与架构图
+## 3. 平台架构与数据流
 
 > 截图在本地运行后生成（`auraderm dashboard`）；README 不占位假截图。
+> 架构设计见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、[docs/product_requirements.md](docs/product_requirements.md)。
 
 ```mermaid
 flowchart TB
     subgraph Sources["数据源"]
         A1["DermaMNIST-C 2024（真实）"] --> D
         A2["Fitzpatrick17k atlas（真实）"] --> D
-        B1["合成医美机构数据（演示）"] --> D
+        B1["Aura Clinic 合成数据（synthetic=true）"] --> D
     end
     subgraph D["数据层"]
-        DL["下载 + SHA256/md5 校验 + 版本登记"] --> GP["治理引擎<br/>缺失/重复/类型/范围/异常值/类别/日期/PII<br/>评分/台账/血缘"]
-        GP --> PA["治理后 Parquet + DuckDB"]
+        DL["下载 + SHA256/md5 校验 + 版本登记"] --> GP["治理引擎 v2<br/>11 类检测 + 三级状态 + 评分/台账/血缘"]
+        GP --> PA["canonical 事实层 Parquet + DuckDB"]
     end
-    subgraph ML["机器学习层（真实数据）"]
-        T["恶性风险分层<br/>EfficientNet-B0 + 基线"] --> E["评估：CI/校准/阈值/公平性/外部验证"]
-        E --> R["实验登记（防覆盖）"]
+    subgraph ML["机器学习层"]
+        T["影像风险分层（真实数据）"] --> E["评估：CI/校准/阈值/外部验证/错误分析"]
+        C["转化预测（合成演示）"] --> R["实验登记（防覆盖）"]
     end
     subgraph S["服务层"]
-        API["FastAPI"] & UI["Streamlit 角色工作台"] & LLM["LLM 增强（可降级）"]
+        API["FastAPI v2（治理/分析/预测/解释/模型卡）"] & UI["Streamlit 六角色工作台"] & LLM["LLM Provider（模板/OpenAI，可降级）"]
     end
+    PA --> API & UI
+    E --> R
+    C --> R
+    R --> API
+    ML --> API
+```
     PA --> API & UI
     R --> API
     ML --> API
@@ -90,7 +102,47 @@ flowchart TB
 
 数据流与目录结构详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
-## 4. 技术栈与选型理由
+## 4. 六角色工作台
+
+> 实现：Streamlit 单应用多角色入口（产品结构演示，非复杂 RBAC）｜详见 [docs/role_workflows.md](docs/role_workflows.md)
+
+| 角色入口 | 页面 | 数据性质 |
+| --- | --- | --- |
+| 总览 Dashboard | 平台总览/治理/指标/系统状态 | 合成 + 真实摘要 |
+| 数据/运营工作台 | 接入与字典、治理、前后对比、问题台账 | 合成 |
+| 管理者工作台 | 业务指标、生命周期、趋势、预测名单 | 合成（标注） |
+| 客服/咨询师工作台 | 合成客户跟进（转化概率 + 跟进建议） | **仅合成客户** |
+| 医疗专业人员工作台 | 影像风险分层、模型评估、Grad-CAM | 真实模型 |
+| 技术/IT 工作台 | 系统状态、Schema、实验登记、审计 | 系统 |
+
+## 5. 数据治理闭环
+
+> 详见 [docs/data_governance.md](docs/data_governance.md)
+
+```
+原始表 → 质量检测（11 类）→ 三级状态（passed/warning/failed）→ 评分（0-100）
+→ 问题台账（data_quality_issues）→ 修复（确定性）→ 再评分 → 前后对比 → 血缘审计
+```
+
+- 检测：缺失/重复/主键/外键孤儿/类型/枚举/日期/时间逻辑/异常值/PII/命名；
+- canonical 数据模型 v2.0.0（6 实体，主外键/枚举/脱敏，见 [docs/canonical_data_model.md](docs/canonical_data_model.md)）；
+- 示例（合成数据 seed 42）：consultations 32.6 → **100**，appointments 53.5 → **100**，customers 66.8 → 99.5；
+- 全部确定性实现，**零 LLM 依赖**。
+
+## 6. 业务指标（合成演示）
+
+| 指标 | 公式 | 数据源 |
+| --- | --- | --- |
+| 到诊率 | arrived / 总预约 | appointments |
+| 爽约率 | noshow / 总预约 | appointments |
+| 咨询转化率 | converted / 总咨询 | consultations |
+| 复诊率 | revisit / 总随访 | follow_ups |
+| 满意度均值 | mean(1–5) | follow_ups |
+| 客户生命周期 | 客户→咨询→转化→治疗→复诊漏斗 | 四表关联 |
+
+> 以上为"平台可支持的业务分析指标示例"，数据为合成（synthetic=true），不代表真实机构经营结果。
+
+## 7. 技术栈与选型理由
 
 | 组件 | 选择 | 为什么 |
 | --- | --- | --- |
@@ -107,7 +159,7 @@ flowchart TB
 
 **明确不引入**：PostgreSQL、Kafka、K8s、Spark、Airflow/Prefect、MLflow、RAG/向量库——规模不匹配或收益不足以覆盖复杂度（完整对比与淘汰理由见 [docs/TECH_STACK.md](docs/TECH_STACK.md)）。
 
-## 5. 数据集与许可
+## 8. 数据集与许可
 
 | 数据集 | 类型 | 规模 | 用途 | 许可 | 仓库处置 |
 | --- | --- | --- | --- | --- | --- |
@@ -119,18 +171,19 @@ flowchart TB
 数据集调研过程、候选评分与淘汰理由：**[docs/DATASET_RESEARCH.md](docs/DATASET_RESEARCH.md)**；
 数据细节与校验记录：[docs/DATA_CARD.md](docs/DATA_CARD.md)。
 
-## 6. 真实数据 / 合成数据边界
+## 9. 真实数据 / 合成数据边界
 
 - 模型训练、验证、测试、所有指标与结论：**仅真实公开数据**；
 - 工作台业务指标（满意度/转化/收入等）：**仅合成演示数据**，全程标注 `synthetic=true`；
-- 合成数据**严禁**进入训练与评估；README/UI/API 中真实与合成边界始终明确；
+- 业务预测模型（转化预测）：**合成演示**（AUC≈0.48 属预期——合成目标为随机注入，无真实信号）；
+- 合成数据**严禁**进入真实模型训练与评估；README/UI/API 中真实与合成边界始终明确；
 - 原始真实数据不提交仓库（许可证约束），提供下载脚本、SHA256、数据卡。
 
-## 7. 预测任务与模型结果
+## 10. 机器学习案例
+
+### 7.1 影像风险分层（真实数据，域内验证案例）
 
 **任务**：皮肤病变恶性风险分层（二分类）。恶性 = mel（黑色素瘤）+ bcc（基底细胞癌）+ akiec（光化性角化病）；其余为良性。
-
-**基线**：多数类 / 小 CNN（from scratch）/ 元数据 XGBoost（age/sex/localization/dx_type）。
 
 **结果（以 `experiments/results_summary.csv` 为唯一权威，README 数字与其一致）**：
 
@@ -141,7 +194,7 @@ flowchart TB
 | 元数据 XGBoost（full，含 dx_type） | 真实（+dx_type，**有泄漏风险**） | 0.9312 | 0.539 | — | [0.916, 0.944] |
 | 小 CNN（from scratch，quick 冒烟） | 真实（单 seed） | 0.7947 | 0.24 | 0.15 | [0.768, 0.821] |
 | **EfficientNet-B0（主模型，3 seeds）** | 真实（修正标签） | **0.9552 ± 0.0054** | 0.696 | 0.096 | [0.935, 0.971] |
-| EfficientNet-B0（原始标签消融） | 真实（原始标签，seed 42） | 0.8913 | — | — | [0.875, 0.905] |
+| EfficientNet-B0（原始标签消融，3 seeds 运行中） | 真实（原始标签，seed 42 初步） | 0.8913 | — | — | [0.875, 0.905] |
 | EfficientNet-B0（外部验证） | Fitzpatrick17k atlas 临床照片 | 0.5168 | 0.189 | 0.029 | [0.502, 0.531] |
 
 **关键解读（诚实呈现）**：
@@ -151,30 +204,40 @@ flowchart TB
 3. **影像信息不可替代**：无泄漏元数据基线 0.8081，图像模型高出 +0.147 AUC；
 4. **特征泄漏识别**：dx_type（诊断依据）与标签存在泄漏关联（占 91% 特征重要性），AUC 虚高 0.9312——实验协议显式记录并排除；
 5. **跨域泛化失败（诚实记录）**：模型在 Fitzpatrick17k 临床照片上 AUC 仅 0.517、全肤色分组 F1=0——28×28 皮肤镜训练域与临床照片域差异过大，**模型不能用于临床照片场景**，这是适用边界的实证而非缺陷包装；
-6. 复现性：同配置 seed 42 重复运行结果完全一致（0.9497）。
+6. **错误分析（seed 42）**：误报（FP）概率均值 0.751（高置信错误，最高 0.99）提示系统性混淆；漏报（FN）概率均值 0.268（低置信边界样本）；
+7. 复现性：同配置 seed 42 重复运行结果完全一致（0.9497）。
 
 评估协议（3 seeds、bootstrap CI、校准、阈值业务分析、混淆矩阵、错误分析、Grad-CAM、
-Fitzpatrick 肤色分层公平性、跨域外部验证）详见 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) 与 [docs/MODEL_CARD.md](docs/MODEL_CARD.md)。
+Fitzpatrick 肤色分层公平性、跨域外部验证）详见 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) 与 [docs/model_card.md](docs/model_card.md)。
 
 > 诚实声明：28×28 输入分辨率与域差异（皮肤镜 vs 临床照片）会限制性能；外部验证可能显著低于训练分布内指标，
 > 这是模型适用边界的实证，不是缺陷包装。
 
-## 8. 数据质量指标
+### 7.2 咨询转化预测（合成数据演示）
 
-- 质量评分：0–100（完整性/唯一性/有效性/一致性/隐私 5 维度加权，规则级可解释）；
-- 演示数据（注入缺陷后）→ 修复前 ~63 分 → 修复后 **85.05 分**（示例，见治理报告）；
+- 任务：咨询转化预测（XGBoost）；切分：时间切分（consult_date 80/20）；
+- 结果：Test AUC ≈ 0.48（接近随机——**预期结果**：合成目标为随机注入，无真实信号）；
+- 定位：验证平台端到端预测流程（特征构建/训练/推理/解释/版本），**不证明任何真实预测效果**；
+- 命令：`auraderm train-conversion` / `auraderm predict-record`。
+
+## 11. 数据质量指标（治理闭环）
+
+- 11 类检测：缺失/重复/主键/外键孤儿/类型/枚举/日期/时间逻辑/异常值/PII/命名；
+- 三级状态：**passed / warning / failed**；质量评分 0–100（五维度加权）；
+- 演示数据治理闭环（seed 42）：customers 66.8 → 99.5、appointments 53.5 → 100、consultations 32.6 → 100（修复后）;
 - 真实数据集（DermaMNIST-C / Fitzpatrick17k 元数据）质量分 **100/100**（发布数据集本身干净，检测器全通过）；
-- 检测覆盖：缺失、重复、类型错误、范围错误、IQR 异常值、类别枚举、日期格式、命名规范、PII（电话/身份证/邮箱/银行卡）。
+- 问题台账（data_quality_issues）记录问题类型/严重度/发现时间/修复状态；
+- 全部治理能力确定性实现，**零 LLM 依赖**。
 
-## 9. 业务价值
+## 12. 业务价值
 
-1. **治理**：把"脏数据"变成"可审计的数据资产"——问题台账给出修复建议，修复后可再评分验证；
-2. **分析**：客户/项目/满意度/转化/趋势指标开箱即用（DuckDB 直查，秒级响应）；
-3. **预测**：皮肤病变风险初筛辅助 → "建议皮肤科会诊"的流程提示（非诊断）；
-4. **AI**：自然语言问指标、质量解释（可选 LLM，无 key 也能用模板）；
+1. **治理**：把"脏数据"变成"可审计的数据资产"——问题台账给出修复建议，修复后可再评分验证（前后对比）；
+2. **分析**：到诊/爽约/转化/复诊/满意度/生命周期指标公式化、开箱即用（DuckDB 直查，秒级响应）；
+3. **预测**：皮肤病变风险初筛辅助（真实域内案例，非诊断）+ 转化预测（合成流程演示）；
+4. **AI**：LLM Provider 抽象（质量解释/指标总结，无 key 也能用模板）；
 5. **工程**：全链路可复现、可审计、可演示——适合作为求职作品集的核心项目。
 
-## 10. 快速开始（本地）
+## 13. 快速开始（本地）
 
 要求：macOS/Linux，Python 3.10–3.12（推荐 3.12），[uv](https://docs.astral.sh/uv/)，约 6–8 GB 磁盘（含依赖与真实数据）。
 
@@ -204,7 +267,7 @@ uv sync --extra dev
 
 LLM 增强（可选）：设置 `AURADERM_LLM_ENABLED/AURADERM_LLM_BASE_URL/AURADERM_LLM_API_KEY/AURADERM_LLM_MODEL` 或 `.env`；无 key 时自动降级。
 
-## 11. API 示例
+## 14. API 示例
 
 ```bash
 # 健康检查
@@ -226,7 +289,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/llm/metric-question \
 
 完整端点与错误码：[docs/API.md](docs/API.md)。
 
-## 12. 测试 / 复现 / CI
+## 15. 测试 / 复现 / CI
 
 ```bash
 make lint        # ruff：0 错误
@@ -239,7 +302,7 @@ make demo        # 一键演示
 - CI（GitHub Actions）：lint → test → smoke，全部使用合成数据，**不在 CI 下载真实数据**；
 - 实验复现协议与防覆盖规则：[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)。
 
-## 13. Docker 与公网 Demo
+## 16. Docker 与公网 Demo
 
 ```bash
 docker compose up --build      # api(8000) + dashboard(8501)
@@ -253,7 +316,7 @@ docker compose up --build
 - 公网 Demo：无云资源，不部署；提供本地一键演示（`make demo`）与演示手册 [docs/DEMO.md](docs/DEMO.md)；
 - 容器内真实数据集与模型需通过 volume 挂载（许可证约束，不随镜像分发）。
 
-## 14. 医疗安全边界
+## 17. 医疗安全边界
 
 - 定位为内部数据治理与业务辅助，**不是**诊断/治疗/患者建议系统；
 - 预测输出带免责声明与"建议皮肤科会诊"式流程提示，必须专业人员复核；
@@ -261,7 +324,7 @@ docker compose up --build
 - LLM 只处理聚合指标与规则文本，不接触患者级数据，输出带来源标记；
 - 完整边界与合规说明：[docs/COMPLIANCE.md](docs/COMPLIANCE.md)。
 
-## 15. 失败、限制与未验证项
+## 18. 失败、限制与未验证项
 
 **模型/数据**：
 - 28×28 低分辨率训练图像限制性能上限（分辨率消融量化）；
@@ -276,7 +339,7 @@ docker compose up --build
 
 完整清单：[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
 
-## 16. 未来计划
+## 19. 未来计划
 
 1. React/Next.js 版前端（API 层已解耦，可直接替换）；
 2. 224×224 分辨率正式实验 + 更多预训练骨干（ResNet50/EfficientNet-B1）；
@@ -284,30 +347,49 @@ docker compose up --build
 4. 规则库扩展（跨表一致性、分布漂移监控）；
 5. Docker 实测与公网 Demo 部署（条件允许时）。
 
-## 17. 原 RAG-KT 迁移说明
+## 20. 原 RAG-KT 迁移说明
 
 - 原项目：教育领域知识追踪（DKT/RAG-DKT，ASSISTments 2009）——RAG-DKT 与 DKT 无统计显著差异（0.8104 ± 0.0072 vs 0.8104 ± 0.0075），BM25 未进入训练路径，属诚实记录的负面结论；
 - 旧代码与测试归档至 `legacy/rag_kt_v1/`（可独立复现）；旧实验证据保留在 `experiments/results/ASSIST2009/`；
 - 本重构不是"RAG 有效的包装"，而是方向转移：数据治理 + 真实医学影像任务；
 - 详见 [docs/MIGRATION.md](docs/MIGRATION.md)。
 
-## 18. 文档索引
+## 21. 文档索引
+
+**平台产品文档（v2）**：
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/product_requirements.md](docs/product_requirements.md) | 产品需求与定位（v2） |
+| [docs/canonical_data_model.md](docs/canonical_data_model.md) | Canonical 医美数据模型（6 实体/ER/枚举/脱敏） |
+| [docs/data_governance.md](docs/data_governance.md) | 数据治理设计（11 类检测/三级状态/指标公式） |
+| [docs/role_workflows.md](docs/role_workflows.md) | 六角色工作流 |
+| [docs/technical_choices.md](docs/technical_choices.md) | 技术选型说明（v2） |
+| [docs/api.md](docs/api.md) | API 文档（v2 端点） |
+| [docs/demo_runbook.md](docs/demo_runbook.md) | 演示运行手册 |
+| [docs/data_card.md](docs/data_card.md) | 数据卡（v2 汇总） |
+| [docs/model_card.md](docs/model_card.md) | 模型卡（v2 汇总 + 错误分析） |
+| [docs/compliance.md](docs/compliance.md) | 医疗安全与合规总纲 |
+| [docs/limitations.md](docs/limitations.md) | 已知限制与未验证项（v2） |
+| [docs/migration_from_rag_kt.md](docs/migration_from_rag_kt.md) | RAG-KT 迁移说明（招聘者版） |
+| [docs/job_interview_story.md](docs/job_interview_story.md) | 求职项目介绍（面试版） |
+
+**研究/工程文档（v1 保留）**：
 
 | 文档 | 内容 |
 | --- | --- |
 | [docs/AUDIT_REPORT.md](docs/AUDIT_REPORT.md) | 阶段 0 仓库审计与迁移保护 |
 | [docs/DATASET_RESEARCH.md](docs/DATASET_RESEARCH.md) | 数据集调研（候选/评分/淘汰/实测） |
-| [docs/TECH_STACK.md](docs/TECH_STACK.md) | 技术选型对比与决策 |
+| [docs/TECH_STACK.md](docs/TECH_STACK.md) | 技术选型对比与决策（调研版） |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 架构设计与数据流 |
-| [docs/DATA_CARD.md](docs/DATA_CARD.md) | 数据卡（版本/校验/许可） |
-| [docs/MODEL_CARD.md](docs/MODEL_CARD.md) | 模型卡（边界/协议/结果） |
+| [docs/DATA_CARD.md](docs/DATA_CARD.md) | 数据卡（v1 完整校验细节） |
+| [docs/MODEL_CARD.md](docs/MODEL_CARD.md) | 模型卡（v1 完整实验表） |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | 实验协议与复现 |
-| [docs/API.md](docs/API.md) | API 文档 |
-| [docs/DEMO.md](docs/DEMO.md) | 演示手册 |
-| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | 医疗安全与合规 |
-| [docs/JOB_PORTFOLIO.md](docs/JOB_PORTFOLIO.md) | 求职项目介绍 |
-| [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | 已知限制与未验证项 |
-| [docs/MIGRATION.md](docs/MIGRATION.md) | RAG-KT 迁移说明 |
+| [docs/DEMO.md](docs/DEMO.md) | 演示手册（v1） |
+| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | 医疗安全与合规（v1 详细版） |
+| [docs/JOB_PORTFOLIO.md](docs/JOB_PORTFOLIO.md) | 求职项目介绍（v1 详细版） |
+| [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | 已知限制与未验证项（v1 详细版） |
+| [docs/MIGRATION.md](docs/MIGRATION.md) | RAG-KT 迁移说明（详细版） |
 
 ## 许可证
 

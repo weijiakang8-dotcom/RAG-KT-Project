@@ -1,101 +1,77 @@
-# API 文档
+# API 文档（平台 v2）
 
-基础地址：`http://127.0.0.1:8000`；交互式文档：`http://127.0.0.1:8000/docs`（FastAPI/OpenAPI）。
+> 基础地址 `http://127.0.0.1:8000`；交互式文档 `/docs`（OpenAPI）。
+> v1 端点（`/api/v1/...`）保持兼容；本文档为平台 v2 主端点。全部响应 JSON；错误 `{"detail": ...}`。
 
-启动：`.venv/bin/python -m auraderm.cli serve`（默认 127.0.0.1:8000）。
+## 健康与系统
 
-所有响应为 JSON；错误返回 `{"detail": ...}`。
+| 端点 | 说明 |
+| --- | --- |
+| `GET /health` | 状态/版本/设备/模型/LLM 配置 |
 
-## 健康检查
+## 数据集与 Schema
 
-```
-GET /health
-```
-```json
-{"status": "ok", "version": "0.1.0", "device": "mps",
- "datasets_registered": 3, "model_ready": true, "llm_enabled": false,
- "synthetic_present": true}
-```
+| 端点 | 说明 |
+| --- | --- |
+| `GET /api/datasets` | canonical 数据源列表（含 synthetic 标记、行数、schema 版本） |
+| `GET /api/datasets/{id}/schema` | 实体 schema（字段/主外键/枚举/脱敏） |
+| `GET /api/datasets/{id}/dictionary` | 数据字典 |
 
-## 数据集与版本
+## 数据治理
 
-```
-GET /api/v1/datasets
-```
-返回已登记数据集版本、许可证、文件数、体积与完整性状态。
+| 端点 | 说明 |
+| --- | --- |
+| `POST /api/quality/run` | body `{entity, rule_set, phase}` → 执行治理 → run 快照 |
+| `GET /api/quality/{run_id}` | run 详情（评分/维度/状态/结果） |
+| `GET /api/quality/{run_id}/issues` | 问题台账（failed/warning） |
+| `GET /api/quality/{run_id}/report` | Markdown 质量报告 |
 
-## 数据质量
-
-```
-GET /api/v1/quality/{dataset}/latest     # 最新质量报告（含总分与维度分）
-GET /api/v1/quality/{dataset}/history    # 质量历史（趋势用）
-```
-
-## 数据字典
-
-```
-GET /api/v1/dictionary/{dataset}         # 列级字典（dermamnist_c / fitzpatrick17k / upload_*）
+```bash
+curl -X POST http://127.0.0.1:8000/api/quality/run \
+  -H "Content-Type: application/json" \
+  -d '{"entity": "customers", "rule_set": "clinic_canonical", "phase": "before"}'
 ```
 
-## 分析指标（合成演示数据，`synthetic: true`）
+## 分析指标（合成演示数据，响应含 `synthetic: true`）
 
-```
-GET /api/v1/metrics/patient
-GET /api/v1/metrics/procedure
-GET /api/v1/metrics/satisfaction
-GET /api/v1/metrics/conversion
-GET /api/v1/metrics/monthly
-GET /api/v1/metrics/quality
-```
+| 端点 | 说明 |
+| --- | --- |
+| `GET /api/analytics/overview` | 总览（数据源/记录数/质量/问题/关键指标） |
+| `GET /api/analytics/appointments` | 预约/到诊率/爽约率/取消率 |
+| `GET /api/analytics/treatments` | 项目分布/价格区间 |
+| `GET /api/analytics/followups` | 复诊率/满意度/不良反应率 |
+| `GET /api/analytics/customers` | 客户统计 |
+| `GET /api/analytics/lifecycle` | 客户生命周期漏斗 |
+| `GET /api/analytics/quality` | 质量趋势 |
 
-## 预测（真实模型）
+## 预测
 
-```
-POST /api/v1/predict        # multipart/form-data, 字段 file: 图像文件(jpg/png)
-```
-```json
-{
-  "probability": 0.87, "label": "malignant", "risk_level": "high",
-  "binary": true, "model_id": "malignancy/20260825-…",
-  "model_version": "corrected",
-  "suggestion": "建议皮肤科会诊",
-  "disclaimer": "本预测仅为内部风险初筛辅助，不构成医学诊断或治疗建议；结果需由具备资质的专业人员复核。",
-  "input_image": "lesion.png"
-}
-```
+| 端点 | 说明 |
+| --- | --- |
+| `POST /api/predict/image` | 皮肤图像 → 恶性风险概率（真实模型；503 当模型缺失） |
+| `POST /api/predict/record` | 咨询记录 → 转化概率（合成演示模型，synthetic=true） |
+| `POST /api/predict/batch` | 多图像批量推理 |
 
-## 可解释性
+## 模型与解释
 
-```
-POST /api/v1/explain       # multipart/form-data, 字段 file: 图像文件
-```
-返回 Grad-CAM 热力图 PNG 的 base64 与免责声明（仅模型审计用途）。
-
-## LLM 增强（可降级，缺 key/失败时返回 template）
-
-```
-POST /api/v1/llm/metric-question   {"question": "客户总数是多少？"}
-POST /api/v1/llm/explain-issue     {"dataset": "clinic_operations", "rule_id": "pii_notes"}
-```
-响应含 `source: "llm" | "template"` 与免责声明；**确定性核心路径不依赖 LLM**。
-
-## 实验登记
-
-```
-GET /api/v1/experiments     # 全部实验 run（含配置、数据版本、summary）
-GET /api/v1/audit           # 处理审计/血缘日志
-```
+| 端点 | 说明 |
+| --- | --- |
+| `GET /api/models` | 模型列表（malignancy/conversion_demo/…） |
+| `GET /api/models/{model_id}` | 模型详情（配置/数据版本） |
+| `GET /api/models/{model_id}/metrics` | 评估指标 |
+| `GET /api/explanations/{prediction_id}` | 预测记录 + Grad-CAM（图像预测） |
+| `GET /api/model-card` | 模型卡（Markdown + 定位声明） |
 
 ## 错误码约定
 
 | 状态码 | 含义 |
 | --- | --- |
-| 400 | 请求无效（如图像无法解析） |
-| 404 | 资源不存在（无质量报告/字典/规则） |
-| 503 | 依赖未就绪（未训练模型等） |
+| 400 | 请求无效（未知 entity 等） |
+| 404 | 资源不存在（run/模型/预测记录） |
+| 503 | 依赖未就绪（模型未训练等） |
 
 ## 测试
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m pytest tests/test_api.py -q
+PYTHONPATH=src .venv/bin/python -m pytest tests/test_api.py tests/test_api_v2.py -q
 ```
