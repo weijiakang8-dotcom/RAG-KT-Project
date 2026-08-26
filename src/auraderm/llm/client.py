@@ -96,6 +96,17 @@ class LLMClient:
         except LLMUnavailable:
             return {"text": facts, "intent": intent, "source": "template", "disclaimer": DISCLAIMER}
 
+    def summarize(self, context: str, question: str = "") -> dict[str, Any]:
+        """对结构化内容（如报告/指标）生成要点总结；失败降级为确定性截取。"""
+        template = f"【确定性摘要】以下为要点提取：\n{context[:400]}"
+        if not self.enabled:
+            return {"text": template, "source": "template", "disclaimer": DISCLAIMER}
+        try:
+            text = self.provider.summarize(context, question)
+            return {"text": text, "source": "llm", "disclaimer": DISCLAIMER}
+        except LLMUnavailable:
+            return {"text": template, "source": "template", "disclaimer": DISCLAIMER}
+
     # ------------------------------------------------------------------
     # 内部
     # ------------------------------------------------------------------

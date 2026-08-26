@@ -595,11 +595,88 @@ def page_ingest() -> None:
 
 
 # =====================================================================
+# 8. AI 助手（可选 LLM 增强，可降级）
+# =====================================================================
+
+def page_ai_assistant() -> None:
+    st.header("🤖 AI 助手")
+    st.caption("用自然语言问指标、让 AI 解释数据问题、生成经营报告摘要（可选增强：未配置 LLM 时自动使用确定性模板）")
+    _banner()
+
+    from auraderm.llm.client import make_client
+
+    client = make_client()
+    status = ("✅ 已连接" + (f"（{client.model}）" if client.model else "")
+              if client.enabled else "⚪ 离线模板模式（未配置 LLM，确定性输出）")
+    st.markdown(f"**LLM 状态**：{status}")
+    st.caption("LLM 只做解释与润色，不参与数据治理、指标计算与模型预测；任何输出均带来源标记，可降级。")
+
+    t1, t2, t3 = st.tabs(["💬 指标问答", "🔧 数据问题解释", "📄 报告摘要"])
+
+    # ---- 指标问答 ----
+    with t1:
+        st.markdown("**用自然语言查询经营指标**（例：爽约率怎么样？满意度如何？转化率有什么建议？）")
+        q = st.text_input("你的问题", placeholder="例：我们机构的转化率怎么样，有什么提升建议？")
+        preset = st.radio("或试试示例问题", [
+            "（自定义）", "满意度情况如何，有什么改进建议？", "预约爽约率怎么样？",
+            "客户生命周期怎么看？", "数据质量最近怎么样？"], horizontal=True, label_visibility="collapsed")
+        if preset != "（自定义）":
+            q = preset
+        if st.button("提问", type="primary") and q:
+            from auraderm.analytics import metrics as M
+
+            all_m = {"patient": M.customer_summary(), "procedure": M.treatments_summary(),
+                     "satisfaction": M.followups_summary(), "conversion": M.conversion_summary(),
+                     "monthly": M.monthly_trends(), "quality": M.quality_trend()}
+            ans = client.answer_metric_question(q, all_m)
+            badge = _badge("LLM 生成" if ans["source"] == "llm" else "确定性模板", "#9B59B6" if ans["source"] == "llm" else "#95A5A6")
+            st.markdown(f"{badge}\n\n{ans['text']}", unsafe_allow_html=True)
+            st.caption(ans["disclaimer"])
+
+    # ---- 数据问题解释 ----
+    with t2:
+        st.markdown("**从最近一次数据体检中选一个问题，让 AI 解释并给出处理思路**")
+        from auraderm.governance.engine import list_quality_runs
+
+        runs = list_quality_runs()
+        if not runs:
+            st.info("暂无体检记录（先去「数据体检中心」跑一次体检）。")
+        else:
+
+            latest = runs[-1]
+            issues = [r for r in latest.get("results", []) if r["status"] != "passed"]
+            if not issues:
+                st.success("最近一次体检全部通过，没有问题需要解释。")
+            else:
+                rule_id = st.selectbox("选择问题", [r["rule_id"] for r in issues])
+                issue = next(r for r in issues if r["rule_id"] == rule_id)
+                if st.button("解释这个问题", type="primary"):
+                    ans = client.explain_issue(issue, latest.get("dataset", "数据体检"))
+                    badge = _badge("LLM 生成" if ans["source"] == "llm" else "确定性模板", "#9B59B6" if ans["source"] == "llm" else "#95A5A6")
+                    st.markdown(f"{badge}\n\n{ans['text']}", unsafe_allow_html=True)
+                    st.caption(ans["disclaimer"])
+
+    # ---- 报告摘要 ----
+    with t3:
+        st.markdown("**对经营分析报告生成要点摘要**（基于确定性计算的指标与图表）")
+        if st.button("生成报告摘要", type="primary"):
+            from auraderm.analytics.reports import generate_markdown_report
+
+            md = generate_markdown_report(include_charts=False)
+            ans = client.summarize(md, "请用 5 条以内要点总结这份经营分析报告，突出关键数字与风险提示")
+            badge = _badge("LLM 生成" if ans["source"] == "llm" else "确定性模板", "#9B59B6" if ans["source"] == "llm" else "#95A5A6")
+            st.markdown(f"{badge}\n\n{ans['text']}", unsafe_allow_html=True)
+            st.caption(ans["disclaimer"])
+            with st.expander("查看完整报告"):
+                st.markdown(md)
+
+
+# =====================================================================
 # 路由
 # =====================================================================
 
 ROLE_PAGES = {
-    "🏠 总览（管理者/全员）": ["经营驾驶舱", "数据体检中心"],
+    "🏠 总览（管理者/全员）": ["经营驾驶舱", "数据体检中心", "AI 助手"],
     "📋 运营/数据人员": ["数据接入", "数据体检中心", "经营分析"],
     "💼 管理者": ["经营分析", "经营驾驶舱"],
     "💬 咨询师/客服": ["客户跟进助手"],
@@ -615,6 +692,7 @@ PAGES = {
     "皮肤评估助手": page_clinic,
     "系统中心": page_tech,
     "数据接入": page_ingest,
+    "AI 助手": page_ai_assistant,
 }
 
 st.sidebar.markdown(
