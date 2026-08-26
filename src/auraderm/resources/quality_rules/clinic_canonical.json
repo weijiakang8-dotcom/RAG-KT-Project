@@ -1,0 +1,357 @@
+[
+  {
+    "id": "customers_missing_phone",
+    "category": "completeness",
+    "severity": "medium",
+    "check": "missing_rate",
+    "columns": [
+      "phone"
+    ],
+    "params": {
+      "max_rate": 0.05
+    },
+    "description": "客户电话缺失率",
+    "suggestion": "补齐或标记为失联"
+  },
+  {
+    "id": "customers_missing_age",
+    "category": "completeness",
+    "severity": "low",
+    "check": "missing_rate",
+    "columns": [
+      "age"
+    ],
+    "params": {
+      "max_rate": 0.1
+    },
+    "description": "年龄缺失率",
+    "suggestion": "从档案回填或保持 age_group 空"
+  },
+  {
+    "id": "customers_pk",
+    "category": "uniqueness",
+    "severity": "high",
+    "check": "unique_subset",
+    "columns": [
+      "customer_id"
+    ],
+    "params": {},
+    "description": "客户主键冲突",
+    "suggestion": "合并重复档案"
+  },
+  {
+    "id": "customers_age_range",
+    "category": "validity",
+    "severity": "medium",
+    "check": "range",
+    "columns": [
+      "age"
+    ],
+    "params": {
+      "min": 0,
+      "max": 120
+    },
+    "description": "年龄范围",
+    "suggestion": "修正异常年龄"
+  },
+  {
+    "id": "customers_consent_enum",
+    "category": "consistency",
+    "severity": "high",
+    "check": "category_in",
+    "columns": [
+      "consent_status"
+    ],
+    "params": {
+      "values": [
+        "granted",
+        "withdrawn",
+        "pending"
+      ]
+    },
+    "description": "同意状态枚举",
+    "suggestion": "标准化同意状态"
+  },
+  {
+    "id": "customers_channel_enum",
+    "category": "consistency",
+    "severity": "medium",
+    "check": "category_in",
+    "columns": [
+      "source_channel"
+    ],
+    "params": {
+      "values": [
+        "微信",
+        "电话",
+        "到店",
+        "老客转介绍",
+        "大众点评",
+        "小红书"
+      ]
+    },
+    "description": "来源渠道枚举",
+    "suggestion": "标准化渠道名称"
+  },
+  {
+    "id": "customers_date",
+    "category": "validity",
+    "severity": "medium",
+    "check": "date_format",
+    "columns": [
+      "first_consult_date"
+    ],
+    "params": {
+      "format": "iso"
+    },
+    "description": "首次咨询日期 ISO",
+    "suggestion": "统一日期格式"
+  },
+  {
+    "id": "customers_pii",
+    "category": "privacy",
+    "severity": "high",
+    "check": "pii",
+    "columns": [
+      "customer_name",
+      "phone"
+    ],
+    "params": {
+      "pii_types": [
+        "phone_cn"
+      ]
+    },
+    "description": "客户表中敏感信息",
+    "suggestion": "掩码/脱敏"
+  },
+  {
+    "id": "appointments_pk",
+    "category": "uniqueness",
+    "severity": "high",
+    "check": "unique_subset",
+    "columns": [
+      "appointment_id"
+    ],
+    "params": {},
+    "description": "预约主键冲突（重复预约）",
+    "suggestion": "按 appointment_id 去重"
+  },
+  {
+    "id": "appointments_status_enum",
+    "category": "consistency",
+    "severity": "medium",
+    "check": "category_in",
+    "columns": [
+      "status"
+    ],
+    "params": {
+      "values": [
+        "scheduled",
+        "arrived",
+        "noshow",
+        "cancelled"
+      ]
+    },
+    "description": "预约状态枚举",
+    "suggestion": "标准化状态"
+  },
+  {
+    "id": "appointments_consultant_fk",
+    "category": "consistency",
+    "severity": "high",
+    "check": "fk_orphan",
+    "columns": [
+      "consultant_id"
+    ],
+    "params": {
+      "ref_table": "staff",
+      "ref_col": "staff_id"
+    },
+    "description": "咨询师外键引用完整性",
+    "suggestion": "修复/剔除孤儿记录"
+  },
+  {
+    "id": "appointments_time_logic",
+    "category": "validity",
+    "severity": "high",
+    "check": "time_logic",
+    "columns": [
+      "scheduled_time"
+    ],
+    "params": {
+      "before": "scheduled_time",
+      "after": "arrival_time",
+      "condition_note": "到诊时间不得早于预约时间"
+    },
+    "description": "预约/到诊时间逻辑",
+    "suggestion": "修正时间字段"
+  },
+  {
+    "id": "appointments_date",
+    "category": "validity",
+    "severity": "medium",
+    "check": "date_format",
+    "columns": [
+      "scheduled_time"
+    ],
+    "params": {
+      "format": "iso"
+    },
+    "description": "预约时间格式",
+    "suggestion": "统一日期时间格式"
+  },
+  {
+    "id": "consultations_customer_fk",
+    "category": "consistency",
+    "severity": "high",
+    "check": "fk_orphan",
+    "columns": [
+      "customer_id"
+    ],
+    "params": {
+      "ref_table": "customers",
+      "ref_col": "customer_id"
+    },
+    "description": "咨询客户外键完整性",
+    "suggestion": "修复/剔除孤儿记录"
+  },
+  {
+    "id": "consultations_converted_type",
+    "category": "validity",
+    "severity": "high",
+    "check": "type_number",
+    "columns": [
+      "converted"
+    ],
+    "params": {},
+    "description": "转化标记类型（应为布尔）",
+    "suggestion": "转换为布尔值"
+  },
+  {
+    "id": "consultations_result_enum",
+    "category": "consistency",
+    "severity": "medium",
+    "check": "category_in",
+    "columns": [
+      "result"
+    ],
+    "params": {
+      "values": [
+        "recommended",
+        "pending",
+        "declined",
+        "postponed"
+      ]
+    },
+    "description": "咨询结果枚举",
+    "suggestion": "标准化咨询结果"
+  },
+  {
+    "id": "consultations_date",
+    "category": "validity",
+    "severity": "medium",
+    "check": "date_format",
+    "columns": [
+      "consult_date"
+    ],
+    "params": {
+      "format": "iso"
+    },
+    "description": "咨询日期 ISO",
+    "suggestion": "统一日期格式"
+  },
+  {
+    "id": "treatments_practitioner_fk",
+    "category": "consistency",
+    "severity": "high",
+    "check": "fk_orphan",
+    "columns": [
+      "practitioner_id"
+    ],
+    "params": {
+      "ref_table": "staff",
+      "ref_col": "staff_id"
+    },
+    "description": "操作人员外键完整性",
+    "suggestion": "修复/剔除孤儿记录"
+  },
+  {
+    "id": "treatments_band_enum",
+    "category": "consistency",
+    "severity": "medium",
+    "check": "category_in",
+    "columns": [
+      "price_band"
+    ],
+    "params": {
+      "values": [
+        "<1k",
+        "1k-5k",
+        "5k-15k",
+        "15k+"
+      ]
+    },
+    "description": "价格区间枚举",
+    "suggestion": "标准化价格区间"
+  },
+  {
+    "id": "treatments_status_enum",
+    "category": "consistency",
+    "severity": "medium",
+    "check": "category_in",
+    "columns": [
+      "status"
+    ],
+    "params": {
+      "values": [
+        "completed",
+        "scheduled",
+        "cancelled",
+        "pending"
+      ]
+    },
+    "description": "项目状态枚举",
+    "suggestion": "标准化状态"
+  },
+  {
+    "id": "treatments_date",
+    "category": "validity",
+    "severity": "medium",
+    "check": "date_format",
+    "columns": [
+      "treatment_date"
+    ],
+    "params": {
+      "format": "iso"
+    },
+    "description": "治疗日期 ISO",
+    "suggestion": "统一日期格式"
+  },
+  {
+    "id": "followups_satisfaction_range",
+    "category": "validity",
+    "severity": "medium",
+    "check": "range",
+    "columns": [
+      "satisfaction"
+    ],
+    "params": {
+      "min": 1,
+      "max": 5
+    },
+    "description": "满意度 1-5",
+    "suggestion": "校验录入范围"
+  },
+  {
+    "id": "followups_revisit_type",
+    "category": "validity",
+    "severity": "medium",
+    "check": "type_number",
+    "columns": [
+      "revisit"
+    ],
+    "params": {},
+    "description": "复诊标记类型（应为布尔）",
+    "suggestion": "转换为布尔值"
+  }
+]

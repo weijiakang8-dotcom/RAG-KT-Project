@@ -24,6 +24,8 @@ CHECK_TYPES = {
     "pii",
     "date_format",
     "naming",
+    "fk_orphan",
+    "time_logic",
 }
 
 

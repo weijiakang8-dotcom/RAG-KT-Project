@@ -228,14 +228,93 @@ def naming(df: pl.DataFrame, columns: list[str], params: dict) -> dict[str, Any]
     }
 
 
+def fk_orphan(df: pl.DataFrame, rule, tables: dict[str, pl.DataFrame] | None) -> dict[str, Any]:
+    """外键孤儿检测：本表 FK 列的值不在引用表主键中。
+
+    rule.columns = [local_col]；rule.params = {"ref_table": ..., "ref_col": ...}。
+    """
+    if not rule.columns or not tables:
+        return {"violation_count": 0, "violation_rate": 0.0, "samples": [],
+                "message": "缺少外键配置", "passed": False}
+    col = rule.columns[0]
+    ref_table = rule.params.get("ref_table", "")
+    ref_col = rule.params.get("ref_col", "")
+    if col not in df.columns or ref_table not in tables:
+        return {"violation_count": 0, "violation_rate": 0.0, "samples": [],
+                "message": f"列/引用表缺失: {col}->{ref_table}.{ref_col}", "passed": False}
+    ref = tables[ref_table][ref_col].cast(pl.String, strict=False)
+    local = df[col].cast(pl.String, strict=False)
+    mask = local.is_not_null() & (~local.is_in(ref))
+    count = int(mask.sum())
+    return {
+        "violation_count": count,
+        "violation_rate": round(count / len(df), 4) if len(df) else 0.0,
+        "samples": _sample_rows(df, mask, [col]),
+        "message": f"外键孤儿 {count} 行（{col} 无对应 {ref_table}.{ref_col}）",
+        "passed": count == 0,
+    }
+
+
+_DT_FORMATS = [
+    "%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S",
+    "%Y-%m-%d", "%Y/%m/%d %H:%M", "%Y/%m/%d",
+]
+
+
+def _parse_dt(v: Any) -> Any:
+    import datetime as dt  # noqa: PLC0415
+
+    if v is None or str(v).strip() in ("", "nan", "None"):
+        return None
+    s = str(v).strip()
+    for fmt in _DT_FORMATS:
+        try:
+            return dt.datetime.strptime(s, fmt)
+        except ValueError:
+            continue
+    # 中文格式
+    try:
+        s2 = s.replace("年", "-").replace("月", "-").replace("日", "")
+        return dt.datetime.strptime(s2, "%Y-%m-%d %H:%M")
+    except ValueError:
+        return None
+
+
+def time_logic(df: pl.DataFrame, rule, tables: dict[str, pl.DataFrame] | None) -> dict[str, Any]:
+    """时间逻辑检查：params["before"] 列时间 必须 <= params["after"] 列时间。
+
+    例：appointments 的 scheduled_time <= arrival_time（到诊不得早于预约）。
+    另支持 params["condition_note"] 描述规则含义。
+    """
+    before_col = rule.params.get("before", "")
+    after_col = rule.params.get("after", "")
+    note = rule.params.get("condition_note", "")
+    if before_col not in df.columns or after_col not in df.columns:
+        return {"violation_count": 0, "violation_rate": 0.0, "samples": [],
+                "message": "时间列缺失", "passed": False}
+    before = df[before_col].map_elements(_parse_dt, return_dtype=pl.Datetime("us"))
+    after = df[after_col].map_elements(_parse_dt, return_dtype=pl.Datetime("us"))
+    mask = before.is_not_null() & after.is_not_null() & (before > after)
+    count = int(mask.sum())
+    return {
+        "violation_count": count,
+        "violation_rate": round(count / len(df), 4) if len(df) else 0.0,
+        "samples": _sample_rows(df, mask, [before_col, after_col]),
+        "message": f"时间逻辑违规 {count} 行（{before_col} 晚于 {after_col}）{note}",
+        "passed": count == 0,
+    }
+
+
 DISPATCH = {
-    "missing_rate": lambda df, r: missing_rate(df, r.columns[0] if r.columns else "", r.params),
-    "unique_subset": lambda df, r: unique_subset(df, r.columns or [], r.params),
-    "range": lambda df, r: range_check(df, r.columns[0] if r.columns else "", r.params),
-    "type_number": lambda df, r: type_number(df, r.columns[0] if r.columns else "", r.params),
-    "category_in": lambda df, r: category_in(df, r.columns[0] if r.columns else "", r.params),
-    "outlier_iqr": lambda df, r: outlier_iqr(df, r.columns[0] if r.columns else "", r.params),
-    "pii": lambda df, r: pii_check(df, r.columns or [], r.params),
-    "date_format": lambda df, r: date_format(df, r.columns[0] if r.columns else "", r.params),
-    "naming": lambda df, r: naming(df, r.columns or [], r.params),
+    "missing_rate": lambda df, r, tables=None: missing_rate(df, r.columns[0] if r.columns else "", r.params),
+    "unique_subset": lambda df, r, tables=None: unique_subset(df, r.columns or [], r.params),
+    "range": lambda df, r, tables=None: range_check(df, r.columns[0] if r.columns else "", r.params),
+    "type_number": lambda df, r, tables=None: type_number(df, r.columns[0] if r.columns else "", r.params),
+    "category_in": lambda df, r, tables=None: category_in(df, r.columns[0] if r.columns else "", r.params),
+    "outlier_iqr": lambda df, r, tables=None: outlier_iqr(df, r.columns[0] if r.columns else "", r.params),
+    "pii": lambda df, r, tables=None: pii_check(df, r.columns or [], r.params),
+    "date_format": lambda df, r, tables=None: date_format(df, r.columns[0] if r.columns else "", r.params),
+    "naming": lambda df, r, tables=None: naming(df, r.columns or [], r.params),
+    "fk_orphan": fk_orphan,
+    "time_logic": time_logic,
 }

@@ -29,10 +29,13 @@ def test_registry_lifecycle(tmp_settings):
     assert show["summary"]["auc"] == 0.95
     assert len(show["metrics"]) == 2
     assert show["run"]["data_versions"] == {"ds": "v1"}
-    # 汇总 CSV 已写入且唯一
+    # 汇总 CSV：本 run 唯一（其它测试可能追加其它 run，不影响唯一性断言）
     agg = tmp_settings.experiments_dir / "results_summary.csv"
-    lines = agg.read_text(encoding="utf-8").strip().splitlines()
-    assert len(lines) == 2  # header + 1 run
+    import csv as _csv  # noqa: PLC0415
+
+    rows = list(_csv.DictReader(open(agg, encoding="utf-8")))
+    mine = [r for r in rows if r["run_id"] == run_id and r["task"] == "test_task"]
+    assert len(mine) == 1
 
 
 def test_registry_git_sha():

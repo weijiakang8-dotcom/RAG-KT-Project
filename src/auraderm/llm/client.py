@@ -5,6 +5,7 @@
 - LLM 只处理"数据事实"的措辞润色与解释，不参与质量评分、指标计算、预测；
 - 任何 LLM 输出都带来源标记（llm/template）与免责声明；
 - 禁止让 LLM 生成任何医疗诊断/治疗内容。
+- Provider 抽象：`auraderm.llm.providers`（OfflineTemplateProvider / OpenAICompatibleProvider）。
 """
 
 from __future__ import annotations
@@ -12,53 +13,43 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import httpx
-
 from auraderm.config import Settings
+from auraderm.llm.providers import (
+    LLMProvider,
+    LLMUnavailable,
+    OpenAICompatibleProvider,
+    make_provider,
+)
 
 logger = logging.getLogger(__name__)
 
-DISCLAIMER = "以上内容由平台自动生成（非 LLM/LLM 润色），仅用于数据工作辅助，不构成医疗建议。"
-
-
-class LLMUnavailable(Exception):
-    """LLM 不可用（无 key/网络失败/异常响应）。"""
+DISCLAIMER = "以上内容由平台自动生成（模板/LLM 润色），仅用于数据工作辅助，不构成医疗建议。"
 
 
 class LLMClient:
-    """OpenAI-compatible chat completions 客户端（httpx 实现，无 SDK 依赖）。"""
+    """LLM 增强客户端：基于 LLMProvider 抽象（OfflineTemplate/OpenAICompatible）。
 
-    def __init__(self, settings: Settings | None = None) -> None:
-        self.s = settings
-        self.base_url = (settings.llm_base_url or "").rstrip("/")
-        self.api_key = settings.llm_api_key or ""
-        self.model = settings.llm_model or ""
-        self.timeout = settings.llm_timeout_seconds or 30.0
-        self.max_tokens = settings.llm_max_tokens or 800
-        self.enabled = bool(settings and settings.llm_enabled and self.api_key and self.base_url)
-        if settings and settings.llm_enabled and not (self.api_key and self.base_url):
-            logger.warning("LLM 已启用但缺少 api_key/base_url，将自动降级为模板模式")
+    - 未配置/失败 → OfflineTemplateProvider 确定性回退；
+    - LLM 不参与质量评分、指标计算、预测等关键路径。
+    """
+
+    def __init__(self, settings: Settings | None = None,
+                 provider: LLMProvider | None = None) -> None:
+        from auraderm.config import get_settings  # noqa: PLC0415
+
+        self.s = settings or get_settings()
+        self.provider = provider or make_provider(self.s)
+        # enabled = 使用真实 LLM 端点（OpenAI 兼容）且配置完整
+        self.enabled = (isinstance(self.provider, OpenAICompatibleProvider)
+                        and self.provider.enabled)
+        if not self.enabled:
+            logger.info("LLM 使用离线模板 Provider（确定性降级）")
+        self.model = getattr(self.provider, "model", "")
 
     def chat(self, messages: list[dict], temperature: float = 0.3) -> str:
         if not self.enabled:
             raise LLMUnavailable("LLM 未启用（缺 key/base_url）")
-        url = f"{self.base_url}/chat/completions"
-        payload = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": self.max_tokens,
-        }
-        try:
-            resp = httpx.post(url, json=payload,
-                              headers={"Authorization": f"Bearer {self.api_key}"},
-                              timeout=self.timeout)
-            resp.raise_for_status()
-            data = resp.json()
-            return str(data["choices"][0]["message"]["content"]).strip()
-        except Exception as e:  # noqa: BLE001
-            logger.warning("LLM 调用失败，降级模板: %s", e)
-            raise LLMUnavailable(str(e)) from e
+        return self.provider.chat(messages, temperature=temperature)
 
     # ------------------------------------------------------------------
     # 业务能力（全部有确定性回退）

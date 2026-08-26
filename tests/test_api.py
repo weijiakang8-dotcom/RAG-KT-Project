@@ -46,7 +46,7 @@ def test_metrics_unknown_module(client):
 def test_llm_metric_question_fallback(client):
     from auraderm.synthetic.generator import write_clinic_dataset
 
-    write_clinic_dataset(seed=9, n_patients=30, n_procedures=50)
+    write_clinic_dataset(seed=9, n_customers=30, n_treatments=50)
     r = client.post("/api/v1/llm/metric-question", json={"question": "客户总数是多少？"})
     assert r.status_code == 200
     body = r.json()

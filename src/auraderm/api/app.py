@@ -1,7 +1,8 @@
-"""FastAPI 服务：健康检查、数据集/质量/指标/字典/预测/LLM/实验/审计。"""
+"""FastAPI 服务：健康检查、数据集/schema/字典/治理/分析/预测/解释/模型/LLM/审计。"""
 
 from __future__ import annotations
 
+import json
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +16,22 @@ from auraderm import __version__
 from auraderm.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
+
+
+def _count_rows(p: Path) -> int:
+    """估算行数：csv/parquet 读行数；npz 返回 0（体积字段）。"""
+    if not p.exists():
+        return 0
+    try:
+        if p.suffix == ".parquet":
+            import pyarrow.parquet as pq  # noqa: PLC0415
+
+            return pq.ParquetFile(p).metadata.num_rows
+        if p.suffix == ".csv":
+            return sum(1 for _ in open(p, encoding="utf-8")) - 1
+    except Exception:  # noqa: BLE001
+        return 0
+    return 0
 
 _model_cache: dict[str, Any] = {}
 
@@ -57,6 +74,16 @@ class MetricQuestion(BaseModel):
 class IssueExplain(BaseModel):
     dataset: str
     rule_id: str
+
+
+class QualityRunRequest(BaseModel):
+    entity: str = "customers"
+    rule_set: str = "clinic_canonical"
+    phase: str = "before"  # before / after
+
+
+class PredictRecordRequest(BaseModel):
+    record: dict
 
 
 @asynccontextmanager
@@ -252,6 +279,342 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from auraderm.governance.audit import read_audit  # noqa: PLC0415
 
         return read_audit(limit=100)
+
+    # =====================================================================
+    # 平台 API v2（/api/...）：数据集/schema/治理/分析/预测/解释/模型卡
+    # =====================================================================
+
+    CANONICAL_ENTITIES = ["customers", "appointments", "consultations", "treatments", "follow_ups"]
+
+    # ---------------- 数据集 ----------------
+    @app.get("/api/datasets")
+    def api_datasets() -> list[dict]:
+        from auraderm.canonical.model import ENTITIES  # noqa: PLC0415
+
+        s = get_settings()
+        out = []
+        for name in CANONICAL_ENTITIES + ["staff", "daily_operations"]:
+            raw = s.synthetic_dir / "raw" / f"{name}.csv"
+            gov = s.synthetic_dir / "governed" / f"{name}.parquet"
+            out.append({
+                "dataset_id": name,
+                "name": name,
+                "nature": "synthetic.aura_clinic" if raw.exists() or gov.exists() else "unavailable",
+                "synthetic": True,
+                "schema_version": "2.0.0",
+                "rows_raw": _count_rows(raw) if raw.exists() else 0,
+                "rows_governed": _count_rows(gov) if gov.exists() else 0,
+                "columns": ENTITIES.get(name).columns if name in ENTITIES else [],
+            })
+        out.append({
+            "dataset_id": "dermamnist_c",
+            "name": "DermaMNIST-C（修正版）",
+            "nature": "real.public",
+            "synthetic": False,
+            "schema_version": "2024-06-11",
+            "rows_raw": _count_rows(s.raw_dir / "dermamnist_c" / "dermamnist_corrected_28.npz"),
+            "columns": [],
+        })
+        return out
+
+    @app.get("/api/datasets/{dataset_id}/schema")
+    def api_dataset_schema(dataset_id: str) -> dict:
+        from auraderm.canonical.model import get_entity, schema_dict  # noqa: PLC0415
+
+        if dataset_id in CANONICAL_ENTITIES:
+            e = get_entity(dataset_id)
+            return {"dataset_id": dataset_id, "schema_version": "2.0.0", "entity": e.to_dict()}
+        if dataset_id == "schema":
+            return schema_dict()
+        raise HTTPException(status_code=404, detail=f"未知数据集: {dataset_id}")
+
+    @app.get("/api/datasets/{dataset_id}/dictionary")
+    def api_dataset_dictionary(dataset_id: str) -> list[dict]:
+        from auraderm.data.dictionary import load_dictionary  # noqa: PLC0415
+
+        name = {"customers": "customers", "appointments": "appointments",
+                "consultations": "consultations", "treatments": "treatments",
+                "follow_ups": "follow_ups"}.get(dataset_id)
+        d = load_dictionary(name) if name else []
+        if not d:
+            # 按 canonical schema 生成字典（列级）
+            from auraderm.canonical.model import get_entity  # noqa: PLC0415
+
+            e = get_entity(dataset_id)
+            return [{"column": c.name, "dtype": c.dtype, "required": c.required,
+                     "pk": c.pk, "fk": c.fk, "enum": c.enum, "mask": c.mask} for c in e.columns]
+        return d
+
+    # ---------------- 治理 ----------------
+    @app.post("/api/quality/run")
+    def api_quality_run(body: QualityRunRequest) -> dict:
+        import polars as pl  # noqa: PLC0415
+
+        from auraderm.governance.engine import QualityEngine  # noqa: PLC0415
+
+        if body.entity not in CANONICAL_ENTITIES:
+            raise HTTPException(status_code=400, detail=f"entity 必须是 {CANONICAL_ENTITIES}")
+        s = get_settings()
+        base = s.synthetic_dir / ("governed" if body.phase == "after" else "raw")
+        p = base / (f"{body.entity}.parquet" if body.phase == "after" else f"{body.entity}.csv")
+        if not p.exists():
+            raise HTTPException(status_code=404, detail=f"数据不存在: {p}（先 auraderm synth/govern）")
+        df = pl.read_parquet(p) if body.phase == "after" else pl.read_csv(p)
+        tables: dict[str, pl.DataFrame] = {}
+        for name in CANONICAL_ENTITIES:
+            tp = base / f"{name}.csv"
+            tp2 = base / f"{name}.parquet"
+            if tp.exists():
+                tables[name] = pl.read_csv(tp)
+            elif tp2.exists():
+                tables[name] = pl.read_parquet(tp2)
+        if (s.synthetic_dir / "raw" / "staff.csv").exists():
+            tables["staff"] = pl.read_csv(s.synthetic_dir / "raw" / "staff.csv")
+        report = QualityEngine(rule_set=body.rule_set).run(
+            df, f"{body.entity}({body.phase})", tables=tables, entity=body.entity, phase=body.phase)
+        return report.to_dict()
+
+    @app.get("/api/quality/{run_id}")
+    def api_quality_run_get(run_id: str) -> dict:
+        from auraderm.governance.engine import get_quality_run  # noqa: PLC0415
+
+        try:
+            return get_quality_run(run_id)
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=404, detail=str(e)) from e
+
+    @app.get("/api/quality/{run_id}/issues")
+    def api_quality_issues(run_id: str) -> list[dict]:
+        from auraderm.governance.engine import get_quality_run  # noqa: PLC0415
+
+        try:
+            run = get_quality_run(run_id)
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=404, detail=str(e)) from e
+        return [r for r in run.get("results", []) if r["status"] != "passed"]
+
+    @app.get("/api/quality/{run_id}/report")
+    def api_quality_report(run_id: str) -> dict:
+        from auraderm.governance.engine import QualityReport, get_quality_run  # noqa: PLC0415
+
+        try:
+            run = get_quality_run(run_id)
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=404, detail=str(e)) from e
+        report = QualityReport(**{k: v for k, v in run.items()
+                                  if k in QualityReport.__dataclass_fields__})
+        return {"run_id": run_id, "markdown": report.to_markdown()}
+
+    # ---------------- 分析 ----------------
+    @app.get("/api/analytics/overview")
+    def api_analytics_overview() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.overview()
+
+    @app.get("/api/analytics/appointments")
+    def api_analytics_appointments() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.appointments_summary()
+
+    @app.get("/api/analytics/treatments")
+    def api_analytics_treatments() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.treatments_summary()
+
+    @app.get("/api/analytics/followups")
+    def api_analytics_followups() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.followups_summary()
+
+    @app.get("/api/analytics/customers")
+    def api_analytics_customers() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.customer_summary()
+
+    @app.get("/api/analytics/lifecycle")
+    def api_analytics_lifecycle() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.customer_lifecycle()
+
+    @app.get("/api/analytics/quality")
+    def api_analytics_quality() -> dict:
+        from auraderm.analytics import metrics as M  # noqa: PLC0415
+
+        return M.quality_trend()
+
+    # ---------------- 预测 ----------------
+    def _save_prediction(kind: str, payload: dict) -> dict:
+        """预测记录落盘（append-only jsonl），返回带 prediction_id 的记录。"""
+        import time as _time  # noqa: PLC0415
+
+
+        pred_id = f"{kind}-{int(_time.time()*1000)}"
+        record_entry = {"prediction_id": pred_id, "kind": kind,
+                        "ts": _time.strftime("%Y-%m-%dT%H:%M:%S"), **payload}
+        p = s.governed_dir / "predictions.jsonl"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record_entry, ensure_ascii=False) + "\n")
+        return record_entry
+
+    @app.post("/api/predict/image")
+    async def api_predict_image(file: UploadFile = File(...)) -> dict:
+        from io import BytesIO  # noqa: PLC0415
+
+        from PIL import Image  # noqa: PLC0415
+
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="空文件")
+        try:
+            img = Image.open(BytesIO(content))
+            img.load()
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(status_code=400, detail=f"无法解析图像: {e}") from e
+        model = _get_model()
+        r = model.predict_one(img)
+        # 保存输入图像副本（供 explanations 重新生成 Grad-CAM）
+        img_dir = s.uploads_dir / "predictions"
+        img_dir.mkdir(parents=True, exist_ok=True)
+        pred = _save_prediction("image", {"model_id": r["model_id"], "probability": r["probability"],
+                                          "label": r["label"], "risk_level": r["risk_level"],
+                                          "input_file": file.filename})
+        img_path = img_dir / f"{pred['prediction_id']}.png"
+        img.convert("RGB").save(img_path)
+        return {**pred, **{k: v for k, v in r.items() if k != "model_id"}}
+
+    @app.post("/api/predict/record")
+    def api_predict_record(body: PredictRecordRequest) -> dict:
+        from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+        from auraderm.ml.business import ConversionPredictor  # noqa: PLC0415
+
+        runs = RunRegistry().list_runs("xgb_conversion_demo")
+        if not runs:
+            raise HTTPException(status_code=503, detail="无业务预测模型（先 auraderm train-conversion）")
+        model_dir = s.experiments_dir / "runs" / "xgb_conversion_demo" / runs[-1]["run_id"]
+        r = ConversionPredictor(model_dir).predict_record(body.record)
+        return _save_prediction("record", r)
+
+    @app.post("/api/predict/batch")
+    async def api_predict_batch(files: list[UploadFile] = File(...)) -> list[dict]:
+        out = []
+        for f in files:
+            content = await f.read()
+            if not content:
+                continue
+            from io import BytesIO  # noqa: PLC0415
+
+            from PIL import Image  # noqa: PLC0415
+
+            try:
+                img = Image.open(BytesIO(content))
+                img.load()
+                model = _get_model()
+                r = model.predict_one(img)
+                r["input_file"] = f.filename
+                out.append(r)
+            except Exception as e:  # noqa: BLE001
+                out.append({"input_file": f.filename, "error": str(e)[:120]})
+        return out
+
+    # ---------------- 模型 ----------------
+    @app.get("/api/models")
+    def api_models() -> list[dict]:
+        from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+
+        reg = RunRegistry()
+        out = []
+        for task in ["malignancy", "xgb_conversion_demo", "metadata_baseline_clean"]:
+            for r in reg.list_runs(task):
+                if not r["summary"]:
+                    continue
+                out.append({
+                    "model_id": f"{task}/{r['run_id']}",
+                    "task": task,
+                    "run_id": r["run_id"],
+                    "config": r["config"],
+                    "summary": r["summary"],
+                })
+        return out
+
+    def _find_model(model_id: str) -> dict:
+        from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+
+        reg = RunRegistry()
+        for task in ["malignancy", "xgb_conversion_demo", "metadata_baseline_clean"]:
+            for r in reg.list_runs(task):
+                if f"{task}/{r['run_id']}" == model_id:
+                    return r
+        raise HTTPException(status_code=404, detail=f"模型不存在: {model_id}")
+
+    @app.get("/api/models/{model_id:path}/metrics")
+    def api_model_metrics(model_id: str) -> dict:
+        return _find_model(model_id).get("summary", {})
+
+    @app.get("/api/models/{model_id:path}")
+    def api_model_detail(model_id: str) -> dict:
+        return _find_model(model_id)
+
+    # ---------------- 解释与模型卡 ----------------
+    @app.get("/api/explanations/{prediction_id}")
+    def api_explanation(prediction_id: str) -> dict:
+        import json as _json  # noqa: PLC0415
+
+        p = s.governed_dir / "predictions.jsonl"
+        if not p.exists():
+            raise HTTPException(status_code=404, detail="无预测记录")
+        record_entry = None
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                e = _json.loads(line)
+                if e.get("prediction_id") == prediction_id:
+                    record_entry = e
+                    break
+        if record_entry is None:
+            raise HTTPException(status_code=404, detail=f"预测记录不存在: {prediction_id}")
+        result = {"prediction": record_entry,
+                  "disclaimer": "预测为内部风险初筛辅助，不构成诊断或治疗建议；需专业人员复核。"}
+        if record_entry.get("kind") == "image":
+            img_path = s.uploads_dir / "predictions" / f"{prediction_id}.png"
+            if img_path.exists():
+                try:
+                    import base64  # noqa: PLC0415
+                    from io import BytesIO  # noqa: PLC0415
+
+                    from PIL import Image  # noqa: PLC0415
+
+                    model = _get_model()
+                    img = Image.open(img_path).convert("RGB")
+                    x = model._tensor(img)
+
+                    from auraderm.ml.explain import GradCAM, overlay_heatmap  # noqa: PLC0415
+
+                    cam = GradCAM(model.model, model.device)
+                    hm = cam.heatmap(x, target_class=1)
+                    import numpy as np  # noqa: PLC0415
+
+                    overlay = overlay_heatmap(np.asarray(img.resize((224, 224))), hm)
+                    buf = BytesIO()
+                    Image.fromarray(overlay).save(buf, format="PNG")
+                    result["grad_cam_png_base64"] = base64.b64encode(buf.getvalue()).decode()
+                except Exception as e:  # noqa: BLE001
+                    result["grad_cam_error"] = str(e)[:200]
+        return result
+
+    @app.get("/api/model-card")
+    def api_model_card() -> dict:
+        md = (s.root_dir / "docs" / "MODEL_CARD.md")
+        text = md.read_text(encoding="utf-8") if md.exists() else "模型卡缺失"
+        from auraderm.ml.predict import DISCLAIMER  # noqa: PLC0415
+
+        return {"model_card_markdown": text, "disclaimer": DISCLAIMER,
+                "positioning": "皮肤镜域内验证案例；不是临床诊断系统。"}
 
     return app
 

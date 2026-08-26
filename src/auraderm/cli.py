@@ -69,19 +69,20 @@ def verify() -> None:
 
 
 @app.command()
-def synth(seed: int = 42, n_patients: int = 800, n_procedures: int = 2000) -> None:
-    """生成合成医美机构演示数据（synthetic=true）。"""
+def synth(seed: int = 42, n_customers: int = 800, n_treatments: int = 1800) -> None:
+    """生成合成医美机构演示数据（synthetic=true，canonical schema v2）。"""
     from auraderm.synthetic.generator import write_clinic_dataset
 
-    paths = write_clinic_dataset(seed=seed, n_patients=n_patients, n_procedures=n_procedures)
+    paths = write_clinic_dataset(seed=seed, n_customers=n_customers, n_treatments=n_treatments)
     for k, p in paths.items():
         typer.echo(f"✓ {k}: {p}（{p.stat().st_size/1e3:.0f} KB）")
-    typer.echo("注意：合成数据仅用于演示/测试，禁止用于模型训练与评估。")
+    typer.echo("注意：合成数据仅用于演示/测试，禁止用于模型训练与评估（业务预测除外，见 train-conversion）。")
 
 
 @app.command()
-def govern(rule_set: str = typer.Option("clinic_operations", help="规则集（clinic_operations/dermamnist_metadata/fitzpatrick_metadata/generic）")) -> None:
-    """治理：真实数据预处理 + 合成表质量检查 + 标准化修复。"""
+def govern(rule_set: str = typer.Option("clinic_canonical",
+                                        help="规则集（clinic_canonical/dermamnist_metadata/fitzpatrick_metadata/generic）")) -> None:
+    """治理：真实数据预处理 + 合成表治理闭环（before→修复→after→对比）。"""
     # 1) 真实数据治理层
     from auraderm.data.preprocessing import govern_dermamnist, govern_fitzpatrick, govern_ham10000
 
@@ -94,48 +95,82 @@ def govern(rule_set: str = typer.Option("clinic_operations", help="规则集（c
     if (S.raw_dir / "ham10000" / "ham10000.parquet").exists():
         r3 = govern_ham10000()
         typer.echo(f"✓ HAM10000 索引: {r3['rows']} 行, 关联修正标签 {r3['joined_with_corrected_labels']}")
-    # 2) 合成表修复
+
+    # 2) 合成表治理闭环：before → 修复 → after → 对比
+    import polars as pl
+
+    from auraderm.governance.engine import QualityEngine, compare_runs
     from auraderm.governance.fixes import run_standardization
+
+    raw_dir = S.synthetic_dir / "raw"
+    if not (raw_dir / "customers.csv").exists():
+        typer.secho("合成数据不存在，请先 auraderm synth", fg=typer.colors.RED)
+        raise typer.Exit(1)
+    tables = {name: pl.read_csv(raw_dir / f"{name}.csv") for name in
+              ["customers", "appointments", "consultations", "treatments", "follow_ups", "staff"]}
+    engine = QualityEngine(rule_set=rule_set)
+    before = {}
+    for name in ["customers", "appointments", "consultations", "treatments", "follow_ups"]:
+        r = engine.run(tables[name], name, tables=tables, phase="before", entity=name)
+        before[name] = r
+        typer.echo(f"  [before {name}] score={r.score} status={r.status} "
+                   f"failed={r.summary['failed']} warning={r.summary['warning']}")
 
     fixed = run_standardization()
     typer.echo(f"✓ 合成表标准化: {list(fixed.keys())}")
-    # 3) 质量评分
-    from auraderm.governance.engine import QualityEngine
 
-    engine = QualityEngine(rule_set=rule_set)
-    if rule_set == "clinic_operations" and (S.synthetic_dir / "governed" / "patients.parquet").exists():
-        import polars as pl
-
-        df = pl.read_parquet(S.synthetic_dir / "governed" / "patients.parquet")
-        report = engine.run(df, "clinic_operations(修复后)")
-        typer.echo(f"✓ 修复后质量分: {report.score}/100（维度: {report.dimensions}）")
-    typer.echo("治理完成。")
+    fixed_tables = {name: pl.read_parquet(p) for name, p in fixed.items()}
+    for name in ["customers", "appointments", "consultations", "treatments", "follow_ups"]:
+        r = engine.run(fixed_tables[name], f"{name}(修复后)", tables=fixed_tables,
+                       phase="after", entity=name)
+        c = compare_runs(before[name], r)
+        typer.echo(f"  [after  {name}] score={r.score} status={r.status} "
+                   f"delta={c['score_delta']:+.2f} fixed_rules={len(c['fixed_rules'])}")
+    typer.echo("治理完成（真实数据只读预处理；合成数据发现→修复→再评分闭环）。")
 
 
 @app.command()
-def quality(dataset: str = typer.Argument("clinic_operations"),
-            rule_set: str = typer.Option("clinic_operations")) -> None:
-    """对指定数据集运行质量检查并输出报告。"""
+def quality(entity: str = typer.Argument("customers", help="实体：customers/appointments/consultations/treatments/follow_ups 或 dermamnist_metadata/fitzpatrick_metadata"),
+            rule_set: str = typer.Option("clinic_canonical"),
+            phase: str = typer.Option("before", help="before=原始表 / after=治理后事实层")) -> None:
+    """对指定实体运行质量检查并输出报告（canonical 规则按实体路由）。"""
     import polars as pl
 
     from auraderm.governance.engine import QualityEngine
 
-    if dataset == "clinic_operations":
-        p = S.synthetic_dir / "raw" / "patients.csv"
+    canonical_entities = ["customers", "appointments", "consultations", "treatments", "follow_ups"]
+    if entity in canonical_entities:
+        if phase == "after":
+            p = S.synthetic_dir / "governed" / f"{entity}.parquet"
+        else:
+            p = S.synthetic_dir / "raw" / f"{entity}.csv"
         if not p.exists():
-            typer.secho("合成数据不存在，请先 auraderm synth", fg=typer.colors.RED)
+            typer.secho(f"数据不存在: {p}（请先 auraderm synth/govern）", fg=typer.colors.RED)
             raise typer.Exit(1)
-        df = pl.read_csv(p)
-    elif dataset == "dermamnist_metadata":
+        df = pl.read_parquet(p) if phase == "after" else pl.read_csv(p)
+        tables = {}
+        for name in canonical_entities:
+            tp = S.synthetic_dir / ("governed" if phase == "after" else "raw") / f"{name}.csv"
+            tp2 = S.synthetic_dir / ("governed" if phase == "after" else "raw") / f"{name}.parquet"
+            if tp.exists():
+                tables[name] = pl.read_csv(tp)
+            elif tp2.exists():
+                tables[name] = pl.read_parquet(tp2)
+        if (S.synthetic_dir / "raw" / "staff.csv").exists():
+            tables["staff"] = pl.read_csv(S.synthetic_dir / "raw" / "staff.csv")
+        report = QualityEngine(rule_set=rule_set).run(df, f"{entity}({phase})", tables=tables,
+                                                      entity=entity, phase=phase)
+    elif entity == "dermamnist_metadata":
         df = pl.from_pandas(__import__("pandas").read_parquet(S.governed_dir / "dermamnist_c" / "metadata.parquet"))
-    elif dataset == "fitzpatrick_metadata":
+        report = QualityEngine(rule_set="dermamnist_metadata").run(df, entity, entity="dermamnist")
+    elif entity == "fitzpatrick_metadata":
         df = pl.from_pandas(__import__("pandas").read_parquet(S.governed_dir / "fitzpatrick17k" / "metadata.parquet"))
         if "url_domain" not in df.columns:
             df = df.with_columns(pl.col("url").str.split("/").list.get(2).alias("url_domain"))
+        report = QualityEngine(rule_set="fitzpatrick_metadata").run(df, entity, entity="fitzpatrick")
     else:
-        typer.secho(f"未知数据集: {dataset}", fg=typer.colors.RED)
+        typer.secho(f"未知实体: {entity}", fg=typer.colors.RED)
         raise typer.Exit(1)
-    report = QualityEngine(rule_set=rule_set).run(df, dataset)
     typer.echo(report.to_markdown())
 
 
@@ -248,6 +283,44 @@ def baseline_metadata(seed: int = 42,
     m = run_metadata_baseline(out_dir=run_dir, seed=seed, variant=variant)
     reg.finalize(task, run_id, m)
     typer.echo(json.dumps(m, ensure_ascii=False, indent=2))
+
+
+@app.command()
+def train_conversion(seed: int = 42) -> None:
+    """训练业务预测模型（咨询转化预测）——合成数据演示，synthetic=true。
+
+    注意：本模型验证平台的端到端预测流程，不代表真实机构转化效果；
+    合成数据目标为随机注入，模型性能接近随机是预期结果（诚实标注）。
+    """
+    from auraderm.ml.business import train_and_register
+
+    m = train_and_register(seed=seed)
+    typer.echo(json.dumps({k: v for k, v in m.items()
+                           if k not in ("confusion_matrix", "feature_importance")},
+                          ensure_ascii=False, indent=2))
+
+
+@app.command()
+def predict_record(model_dir: Path = typer.Option(None, help="转换模型目录（默认最新 run）"),
+                   seed: int = typer.Option(42)) -> None:
+    """业务预测单条推理演示（合成数据模型）。"""
+    from auraderm.experiment.registry import RunRegistry
+    from auraderm.ml.business import ConversionPredictor
+
+    if model_dir is None:
+        runs = RunRegistry().list_runs("xgb_conversion_demo")
+        if not runs:
+            typer.secho("无转换模型（先 auraderm train-conversion）", fg=typer.colors.RED)
+            raise typer.Exit(1)
+        model_dir = S.experiments_dir / "runs" / "xgb_conversion_demo" / runs[-1]["run_id"]
+    predictor = ConversionPredictor(model_dir)
+    record = {
+        "age_group": "26-35", "gender": "female", "source_channel": "微信",
+        "consent_status": "granted", "consult_type": "初诊", "focus_area": "面部",
+        "n_appointments": 2, "n_arrived": 2, "n_noshow": 0, "n_treatments": 1,
+        "risk_flags": None, "need_tags": "祛斑,抗衰",
+    }
+    typer.echo(json.dumps(predictor.predict_record(record), ensure_ascii=False, indent=2))
 
 
 @app.command()
