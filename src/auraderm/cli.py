@@ -25,7 +25,8 @@ def info() -> None:
 
     typer.echo(f"AuraDerm v{__version__}")
     typer.echo(f"  设备: {S.resolved_device}")
-    typer.echo(f"  LLM: {'启用' if (S.llm_enabled and S.llm_api_key) else '关闭（模板降级）'}")
+    llm_ok = bool(S.llm_enabled and S.llm_api_key and S.llm_base_url)
+    typer.echo(f"  LLM: {'已配置（' + S.llm_model + '）' if llm_ok else '未配置（模板降级，可运行 auraderm llm-check 查看配置方式）'}")
     versions = load_versions()
     if versions:
         typer.echo("  已登记数据集:")
@@ -38,6 +39,80 @@ def info() -> None:
 
     runs = RunRegistry().list_runs()
     typer.echo(f"  实验: {len(runs)} 个 run（registry）")
+
+
+@app.command()
+def ingest(path: Path = typer.Argument(..., exists=True, help="数据文件（csv/xlsx/json/parquet）"),
+           entity: str = typer.Option("customers", help="业务类型：customers/appointments/consultations/treatments/follow_ups"),
+           name: str = typer.Option("", help="数据集名称（默认自动生成）"),
+           mapping: str = typer.Option("", help="手动映射：上传列=字段,列2=字段2（默认自动推断）")) -> None:
+    """接入真实业务数据（用户上传，source=user.uploaded，本地保存）。"""
+    from auraderm.ingest.service import ENTITY_CN, ingest_file, suggest_mapping
+
+    if entity not in ENTITY_CN:
+        typer.secho(f"未知业务类型: {entity}（可选 {list(ENTITY_CN)}）", fg=typer.colors.RED)
+        raise typer.Exit(1)
+
+    from auraderm.ingest.service import parse_upload
+
+    df = parse_upload(path)
+    auto, unmapped = suggest_mapping(df, entity)
+    typer.echo(f"文件: {path.name}｜行数: {len(df)}｜列: {list(df.columns)}")
+    if mapping:
+        mp = dict(item.split("=") for item in mapping.split(",") if "=" in item)
+    else:
+        mp = auto
+        if mp:
+            typer.echo("自动推断的字段映射：")
+            for src, dst in mp.items():
+                typer.echo(f"  {src} -> {dst}")
+        else:
+            typer.secho("无法推断映射，请用 --mapping '列=字段' 手动指定", fg=typer.colors.RED)
+            raise typer.Exit(1)
+    if unmapped:
+        typer.echo(f"未映射列（保留原名）: {unmapped}")
+    r = ingest_file(path, entity, mapping=mp, dataset_name=name or None)
+    typer.echo(f"✓ 接入完成: {r.dataset_id}（{r.rows} 行，sha256={r.sha256[:12]}）")
+    typer.echo("  数据来源标记: source=user.uploaded, synthetic=false（本地保存，不进 git）")
+
+
+@app.command()
+def uploads() -> None:
+    """列出用户上传的真实数据。"""
+    from auraderm.ingest.service import list_uploads
+
+    ups = list_uploads()
+    if not ups:
+        typer.echo("暂无用户上传数据（auraderm ingest <file>）")
+        return
+    for u in ups:
+        typer.echo(f"  {u['dataset_id']}｜{u['entity_cn']}｜{u['rows']} 行｜映射 {len(u['mapping'])} 字段｜{u['uploaded_at']}")
+
+
+@app.command()
+def llm_check() -> None:
+    """检查 LLM 配置并尝试真实调用（未配置时给出配置方式）。"""
+    from auraderm.llm.providers import OpenAICompatibleProvider
+
+    base, key, model = S.llm_base_url, S.llm_api_key, S.llm_model
+    if not (S.llm_enabled and base and key and model):
+        typer.secho("LLM 未配置。配置方式（三选一）：", fg=typer.colors.YELLOW)
+        typer.echo("  1) 环境变量：")
+        typer.echo("     export AURADERM_LLM_ENABLED=true")
+        typer.echo("     export AURADERM_LLM_BASE_URL=https://api.deepseek.com/v1")
+        typer.echo("     export AURADERM_LLM_API_KEY=sk-xxxx")
+        typer.echo("     export AURADERM_LLM_MODEL=deepseek-chat")
+        typer.echo("  2) 复制 .env.example 为 .env 并填写（.env 已被 gitignore，不会提交）")
+        typer.echo("  3) 任意 OpenAI-compatible 端点均可（OpenAI/DeepSeek/通义/本地 vLLM 等）")
+        raise typer.Exit(1)
+    provider = OpenAICompatibleProvider(base_url=base, api_key=key, model=model)
+    typer.echo(f"尝试调用 {model} @ {base} ...")
+    try:
+        reply = provider.chat([{"role": "user", "content": "请只回复：OK"}], temperature=0)
+        typer.echo(f"✓ LLM 调用成功（{len(reply)} 字符）：{reply[:40]}")
+    except Exception as e:  # noqa: BLE001
+        typer.secho(f"✘ LLM 调用失败: {e}", fg=typer.colors.RED)
+        raise typer.Exit(1) from e
 
 
 @app.command()

@@ -129,6 +129,29 @@ flowchart TB
 - 示例（合成数据 seed 42）：consultations 32.6 → **100**，appointments 53.5 → **100**，customers 66.8 → 99.5；
 - 全部确定性实现，**零 LLM 依赖**。
 
+### 5.1 接入你自己的真实数据（医美企业入口）
+
+平台不是只有合成演示——支持直接导入机构真实业务数据（CSV/Excel/JSON/Parquet），
+自动完成：**解析 → Schema 推断 → 字段自动映射到标准模型（支持中文列名）→ 本地入库 → 数据体检 → 字典**。
+
+```bash
+# CLI 接入（中文列名自动映射）
+auraderm ingest 客户导出.csv --entity customers --name 我的客户表
+auraderm uploads          # 查看已接入数据
+
+# 或使用 API / 界面
+#   POST /api/ingest/preview   上传 → 返回 schema 与映射建议
+#   POST /api/ingest/confirm   确认映射 → 落盘接入
+#   GET  /api/ingest/datasets  已接入列表
+#   工作台「运营/数据人员 → 数据接入」三步向导
+```
+
+**数据边界与隐私**：
+- 上传数据标记 `source=user.uploaded, synthetic=false`，与合成演示数据严格隔离（`data/uploads/`）；
+- 数据**仅保存在本机**，不进 git、不发送任何外部服务；
+- 接入后即可运行数据体检（示例：真实脏数据健康分 26.4/100，问题清单含缺失/异常年龄/枚举/日期/PII）；
+- 建议上传前脱敏；平台不承诺自动识别数据归属。
+
 ## 6. 业务指标（合成演示）
 
 | 指标 | 公式 | 数据源 |

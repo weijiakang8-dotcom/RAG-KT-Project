@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -279,6 +279,75 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from auraderm.governance.audit import read_audit  # noqa: PLC0415
 
         return read_audit(limit=100)
+
+    # ---------------- 真实数据接入（用户上传） ----------------
+    @app.post("/api/ingest/preview")
+    async def api_ingest_preview(file: UploadFile = File(...),
+                                 entity: str = "customers") -> dict:
+        """上传文件 → 解析 + schema 推断 + 自动映射建议（不落盘）。"""
+        from auraderm.ingest.service import (
+            ENTITY_CN,
+            infer_schema,
+            parse_upload,
+            suggest_mapping,
+        )
+
+        if entity not in ENTITY_CN:
+            raise HTTPException(status_code=400, detail=f"entity 必须是 {list(ENTITY_CN)}")
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="空文件")
+        tmp = s.uploads_dir / ".preview" / file.filename
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_bytes(content)
+        try:
+            df = parse_upload(tmp)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(status_code=400, detail=f"文件解析失败: {e}") from e
+        finally:
+            tmp.unlink(missing_ok=True)
+        mapping, unmapped = suggest_mapping(df, entity)
+        return {
+            "filename": file.filename,
+            "entity": entity,
+            "entity_cn": ENTITY_CN[entity],
+            "rows": len(df),
+            "columns": list(df.columns),
+            "schema": infer_schema(df),
+            "suggested_mapping": mapping,
+            "unmapped_columns": unmapped,
+            "note": "上传数据仅保存在本地，不进入 git、不发送任何外部服务；建议上传前脱敏。",
+        }
+
+    @app.post("/api/ingest/confirm")
+    async def api_ingest_confirm(file: UploadFile = File(...),
+                                 entity: str = Form("customers"),
+                                 dataset_name: str = Form(""),
+                                 mapping_json: str = Form("")) -> dict:
+        """确认映射并落盘接入（source=user.uploaded）。"""
+        from auraderm.ingest.service import ingest_file
+
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="空文件")
+        tmp = s.uploads_dir / ".preview" / file.filename
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_bytes(content)
+        try:
+            mapping = json.loads(mapping_json) if mapping_json else {}
+            r = ingest_file(tmp, entity, mapping=mapping or None,
+                            dataset_name=dataset_name or None)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+        finally:
+            tmp.unlink(missing_ok=True)
+        return r.to_dict()
+
+    @app.get("/api/ingest/datasets")
+    def api_ingest_datasets() -> list[dict]:
+        from auraderm.ingest.service import list_uploads  # noqa: PLC0415
+
+        return list_uploads()
 
     # =====================================================================
     # 平台 API v2（/api/...）：数据集/schema/治理/分析/预测/解释/模型卡

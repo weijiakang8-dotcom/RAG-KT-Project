@@ -505,12 +505,102 @@ def _model_count() -> int:
 
 
 # =====================================================================
+# 7. 数据接入（真实数据，用户上传）
+# =====================================================================
+
+def page_ingest() -> None:
+    st.header("📥 接入你的真实数据")
+    st.caption("把机构自己的数据（Excel/CSV）导入平台做体检：自动识别字段 → 映射到标准模型 → 数据体检 → 报告。"
+               "上传的数据**仅保存在本机**，不会进入代码仓库、不会发送到任何外部服务。")
+    st.warning("⚠️ 请在上传前对客户数据脱敏（去除姓名、身份证号等敏感信息）。")
+    _banner()
+
+    from auraderm.canonical.model import get_entity
+    from auraderm.ingest.service import (
+        ENTITY_CN,
+        infer_schema,
+        list_uploads,
+        parse_upload,
+        suggest_mapping,
+    )
+
+    st.subheader("① 选择业务类型并上传文件")
+    c1, c2 = st.columns([1, 2])
+    entity = c1.selectbox("这份数据是什么？", list(ENTITY_CN),
+                          format_func=lambda k: ENTITY_CN[k])
+    up = c2.file_uploader("上传文件（csv / xlsx / json / parquet）", type=["csv", "xlsx", "json", "parquet"])
+
+    if up is not None:
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=f".{up.name.rsplit('.', 1)[-1]}", delete=False) as tf:
+            tf.write(up.getvalue())
+            tmp_path = tf.name
+        try:
+            df = parse_upload(tmp_path)
+        except Exception as e:  # noqa: BLE001
+            st.error(f"文件解析失败：{e}")
+            st.stop()
+
+        st.success(f"解析成功：{len(df)} 行 × {len(df.columns)} 列")
+        st.subheader("② 字段映射（自动识别，可手动调整）")
+        auto_mapping, _unmapped = suggest_mapping(df, entity)
+        mapping = {}
+        canon_fields = [c.name for c in get_entity(entity).columns]
+        st.markdown("文件列 → 标准字段（标准字段 = 平台统一字段名）")
+        for col in df.columns:
+            default = auto_mapping.get(col, "")
+            options = ["（不映射）"] + canon_fields
+            sel = st.selectbox(
+                f"「{col}」映射为",
+                options,
+                index=(canon_fields.index(default) + 1) if default in canon_fields else 0,
+                key=f"map_{entity}_{col}", label_visibility="visible")
+            if sel != "（不映射）":
+                mapping[col] = sel
+        with st.expander("查看自动推断的 Schema（类型/缺失/示例）"):
+            st.dataframe(pd.DataFrame(infer_schema(df)), use_container_width=True)
+
+        st.subheader("③ 确认接入")
+        st.caption(f"将保存为：`{ENTITY_CN[entity]}`（source=user.uploaded，synthetic=false），"
+                   f"映射 {len(mapping)} 个字段")
+        if st.button("✅ 确认接入并保存", type="primary"):
+            from auraderm.ingest.service import ingest_file
+
+            try:
+                r = ingest_file(tmp_path, entity, mapping=mapping or None)
+            except ValueError as e:
+                st.error(str(e))
+                st.stop()
+            st.success(f"接入完成：`{r.dataset_id}`（{r.rows} 行）")
+            st.json({"dataset_id": r.dataset_id, "source": r.source, "synthetic": r.synthetic,
+                     "mapping": r.mapping, "sha256": r.sha256[:12]})
+            st.info("下一步：在「数据体检中心」选择对应业务类型运行体检（体检使用合成参考表与你的数据）。")
+
+    st.markdown("---")
+    st.subheader("📂 已接入的数据")
+    ups = list_uploads()
+    if not ups:
+        st.info("暂无接入数据。上传你的第一份机构数据，开始体检。")
+    else:
+        for u in ups:
+            st.markdown(
+                f"""<div style="border:1px solid #eee;border-radius:10px;padding:10px 14px;margin-bottom:8px;
+                     border-left:5px solid #1f77b4;background:#fdfdfd">
+                  <b>{u['entity_cn']}</b> {_badge('真实上传', '#1f77b4')}
+                  <span style="font-size:12px;color:#888"> {u['dataset_id']} ｜ {u['rows']} 行 ｜
+                  映射 {len(u['mapping'])} 字段 ｜ {u['uploaded_at']}</span>
+                  <div style="font-size:12px;color:#555;margin-top:4px">映射：{u['mapping']}</div></div>""",
+                unsafe_allow_html=True)
+
+
+# =====================================================================
 # 路由
 # =====================================================================
 
 ROLE_PAGES = {
     "🏠 总览（管理者/全员）": ["经营驾驶舱", "数据体检中心"],
-    "📋 运营/数据人员": ["数据体检中心", "经营分析"],
+    "📋 运营/数据人员": ["数据接入", "数据体检中心", "经营分析"],
     "💼 管理者": ["经营分析", "经营驾驶舱"],
     "💬 咨询师/客服": ["客户跟进助手"],
     "🔬 医生/专业人员": ["皮肤评估助手"],
@@ -524,6 +614,7 @@ PAGES = {
     "客户跟进助手": page_customer,
     "皮肤评估助手": page_clinic,
     "系统中心": page_tech,
+    "数据接入": page_ingest,
 }
 
 st.sidebar.markdown(
