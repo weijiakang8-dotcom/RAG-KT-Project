@@ -8,7 +8,7 @@
 ![CI](https://img.shields.io/github/actions/workflow/status/weijiakang8-dotcom/RAG-KT-Project/ci.yml?branch=main)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
-![Tests](https://img.shields.io/badge/tests-63%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-78%20passed-brightgreen)
 ![Real Data](https://img.shields.io/badge/real%20data-DermaMNIST--C%202024-blue)
 ![Synthetic](https://img.shields.io/badge/demo%20data-synthetic%2C%20clearly%20marked-orange)
 
@@ -369,11 +369,14 @@ docker compose up --build
 
 ## 19. 未来计划
 
-1. React/Next.js 版前端（API 层已解耦，可直接替换）；
-2. 224×224 分辨率正式实验 + 更多预训练骨干（ResNet50/EfficientNet-B1）；
-3. 引入 ISIC 2024（Kaggle 凭据就绪后）作为大规模外部验证；
-4. 规则库扩展（跨表一致性、分布漂移监控）；
-5. Docker 实测与公网 Demo 部署（条件允许时）。
+1. **身份认证生产化**：演示登录替换为真实身份认证（OIDC/LDAP/企业 SSO）+ 后端鉴权中间件；
+2. **机构知识库问答（按需演进）**：若接入真实机构知识库（SOP/政策/项目说明），引入 BM25 检索问答；
+   语料超过数百文档再评估 MiniLM 向量检索（本地轻量存储，不引入外部向量库）；
+3. React/Next.js 版前端（API 层已解耦，可直接替换）；
+4. 224×224 分辨率正式实验 + 更多预训练骨干（ResNet50/EfficientNet-B1）；
+5. 引入 ISIC 2024（Kaggle 凭据就绪后）作为大规模外部验证；
+6. 规则库扩展（跨表一致性、分布漂移监控）；
+7. Docker 实测与公网 Demo 部署（条件允许时）。
 
 ## 20. 原 RAG-KT 迁移说明
 
