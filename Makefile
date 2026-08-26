@@ -1,5 +1,5 @@
 # AuraDerm Makefile
-.PHONY: install lint test smoke download verify synth govern dict quality train baseline external report serve dashboard docker demo
+.PHONY: install lint test smoke download verify synth govern dict quality train train-conversion predict-record baseline external report serve dashboard docker demo
 
 install:
 	uv sync --extra dev
@@ -29,10 +29,16 @@ dict:
 	uv run auraderm dict-all
 
 quality:
-	uv run auraderm quality clinic_operations
+	uv run auraderm quality customers --rule-set clinic_canonical
 
 train:
 	uv run auraderm train --model-name efficientnet_b0 --epochs 12 --seeds 42,2024,7
+
+train-conversion:
+	uv run auraderm train-conversion --seed 42
+
+predict-record:
+	uv run auraderm predict-record
 
 baseline:
 	uv run auraderm baseline-metadata
