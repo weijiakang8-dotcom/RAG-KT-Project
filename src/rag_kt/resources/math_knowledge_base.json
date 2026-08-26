@@ -1,0 +1,552 @@
+[
+    {
+        "skill_id": 0,
+        "skill_name": "Absolute Value",
+        "pedagogical_text": "Mathematical Concept: Absolute Value. This skill requires the student to deeply understand and apply the principles of Absolute Value. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Absolute Value and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 1,
+        "skill_name": "Addition Whole Numbers",
+        "pedagogical_text": "Mathematical Concept: Addition Whole Numbers. This skill requires the student to deeply understand and apply the principles of Addition Whole Numbers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Addition Whole Numbers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 2,
+        "skill_name": "Addition and Subtraction Fractions",
+        "pedagogical_text": "Mathematical Concept: Addition and Subtraction Fractions. This skill requires the student to deeply understand and apply the principles of Addition and Subtraction Fractions. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Addition and Subtraction Fractions and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 3,
+        "skill_name": "Addition and Subtraction Integers",
+        "pedagogical_text": "Mathematical Concept: Addition and Subtraction Integers. This skill requires the student to deeply understand and apply the principles of Addition and Subtraction Integers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Addition and Subtraction Integers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 4,
+        "skill_name": "Addition and Subtraction Positive Decimals",
+        "pedagogical_text": "Mathematical Concept: Addition and Subtraction Positive Decimals. This skill requires the student to deeply understand and apply the principles of Addition and Subtraction Positive Decimals. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Addition and Subtraction Positive Decimals and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 5,
+        "skill_name": "Algebraic Simplification",
+        "pedagogical_text": "Mathematical Concept: Algebraic Simplification. This skill requires the student to deeply understand and apply the principles of Algebraic Simplification. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Algebraic Simplification and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 6,
+        "skill_name": "Algebraic Solving",
+        "pedagogical_text": "Mathematical Concept: Algebraic Solving. This skill requires the student to deeply understand and apply the principles of Algebraic Solving. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Algebraic Solving and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 7,
+        "skill_name": "Angles - Obtuse, Acute, and Right",
+        "pedagogical_text": "Mathematical Concept: Angles - Obtuse, Acute, and Right. This skill requires the student to deeply understand and apply the principles of Angles - Obtuse, Acute, and Right. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Angles - Obtuse, Acute, and Right and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 8,
+        "skill_name": "Angles on Parallel Lines Cut by a Transversal",
+        "pedagogical_text": "Mathematical Concept: Angles on Parallel Lines Cut by a Transversal. This skill requires the student to deeply understand and apply the principles of Angles on Parallel Lines Cut by a Transversal. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Angles on Parallel Lines Cut by a Transversal and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 9,
+        "skill_name": "Area Circle",
+        "pedagogical_text": "Mathematical Concept: Area Circle. This skill requires the student to deeply understand and apply the principles of Area Circle. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Area Circle and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 10,
+        "skill_name": "Area Irregular Figure",
+        "pedagogical_text": "Mathematical Concept: Area Irregular Figure. This skill requires the student to deeply understand and apply the principles of Area Irregular Figure. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Area Irregular Figure and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 11,
+        "skill_name": "Area Parallelogram",
+        "pedagogical_text": "Mathematical Concept: Area Parallelogram. This skill requires the student to deeply understand and apply the principles of Area Parallelogram. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Area Parallelogram and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 12,
+        "skill_name": "Area Rectangle",
+        "pedagogical_text": "Mathematical Concept: Area Rectangle. This skill requires the student to deeply understand and apply the principles of Area Rectangle. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Area Rectangle and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 13,
+        "skill_name": "Area Trapezoid",
+        "pedagogical_text": "Mathematical Concept: Area Trapezoid. This skill requires the student to deeply understand and apply the principles of Area Trapezoid. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Area Trapezoid and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 14,
+        "skill_name": "Area Triangle",
+        "pedagogical_text": "Mathematical Concept: Area Triangle. This skill requires the student to deeply understand and apply the principles of Area Triangle. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Area Triangle and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 15,
+        "skill_name": "Box and Whisker",
+        "pedagogical_text": "Mathematical Concept: Box and Whisker. This skill requires the student to deeply understand and apply the principles of Box and Whisker. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Box and Whisker and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 16,
+        "skill_name": "Calculations with Similar Figures",
+        "pedagogical_text": "Mathematical Concept: Calculations with Similar Figures. This skill requires the student to deeply understand and apply the principles of Calculations with Similar Figures. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Calculations with Similar Figures and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 17,
+        "skill_name": "Choose an Equation from Given Information",
+        "pedagogical_text": "Mathematical Concept: Choose an Equation from Given Information. This skill requires the student to deeply understand and apply the principles of Choose an Equation from Given Information. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Choose an Equation from Given Information and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 18,
+        "skill_name": "Circle Graph",
+        "pedagogical_text": "Mathematical Concept: Circle Graph. This skill requires the student to deeply understand and apply the principles of Circle Graph. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Circle Graph and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 19,
+        "skill_name": "Circumference",
+        "pedagogical_text": "Mathematical Concept: Circumference. This skill requires the student to deeply understand and apply the principles of Circumference. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Circumference and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 20,
+        "skill_name": "Complementary and Supplementary Angles",
+        "pedagogical_text": "Mathematical Concept: Complementary and Supplementary Angles. This skill requires the student to deeply understand and apply the principles of Complementary and Supplementary Angles. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Complementary and Supplementary Angles and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 21,
+        "skill_name": "Computation with Real Numbers",
+        "pedagogical_text": "Mathematical Concept: Computation with Real Numbers. This skill requires the student to deeply understand and apply the principles of Computation with Real Numbers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Computation with Real Numbers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 22,
+        "skill_name": "Congruence",
+        "pedagogical_text": "Mathematical Concept: Congruence. This skill requires the student to deeply understand and apply the principles of Congruence. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Congruence and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 23,
+        "skill_name": "Conversion of Fraction Decimals Percents",
+        "pedagogical_text": "Mathematical Concept: Conversion of Fraction Decimals Percents. This skill requires the student to deeply understand and apply the principles of Conversion of Fraction Decimals Percents. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Conversion of Fraction Decimals Percents and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 24,
+        "skill_name": "Counting Methods",
+        "pedagogical_text": "Mathematical Concept: Counting Methods. This skill requires the student to deeply understand and apply the principles of Counting Methods. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Counting Methods and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 25,
+        "skill_name": "D.4.8-understanding-concept-of-probabilities",
+        "pedagogical_text": "Mathematical Concept: D.4.8-understanding-concept-of-probabilities. This skill requires the student to deeply understand and apply the principles of D.4.8-understanding-concept-of-probabilities. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of D.4.8-understanding-concept-of-probabilities and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 26,
+        "skill_name": "Distributive Property",
+        "pedagogical_text": "Mathematical Concept: Distributive Property. This skill requires the student to deeply understand and apply the principles of Distributive Property. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Distributive Property and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 27,
+        "skill_name": "Divisibility Rules",
+        "pedagogical_text": "Mathematical Concept: Divisibility Rules. This skill requires the student to deeply understand and apply the principles of Divisibility Rules. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Divisibility Rules and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 28,
+        "skill_name": "Division Fractions",
+        "pedagogical_text": "Mathematical Concept: Division Fractions. This skill requires the student to deeply understand and apply the principles of Division Fractions. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Division Fractions and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 29,
+        "skill_name": "Effect of Changing Dimensions of a Shape Prportionally",
+        "pedagogical_text": "Mathematical Concept: Effect of Changing Dimensions of a Shape Prportionally. This skill requires the student to deeply understand and apply the principles of Effect of Changing Dimensions of a Shape Prportionally. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Effect of Changing Dimensions of a Shape Prportionally and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 30,
+        "skill_name": "Equation Solving More Than Two Steps",
+        "pedagogical_text": "Mathematical Concept: Equation Solving More Than Two Steps. This skill requires the student to deeply understand and apply the principles of Equation Solving More Than Two Steps. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Equation Solving More Than Two Steps and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 31,
+        "skill_name": "Equation Solving Two or Fewer Steps",
+        "pedagogical_text": "Mathematical Concept: Equation Solving Two or Fewer Steps. This skill requires the student to deeply understand and apply the principles of Equation Solving Two or Fewer Steps. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Equation Solving Two or Fewer Steps and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 32,
+        "skill_name": "Equivalent Fractions",
+        "pedagogical_text": "Mathematical Concept: Equivalent Fractions. This skill requires the student to deeply understand and apply the principles of Equivalent Fractions. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Equivalent Fractions and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 33,
+        "skill_name": "Estimation",
+        "pedagogical_text": "Mathematical Concept: Estimation. This skill requires the student to deeply understand and apply the principles of Estimation. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Estimation and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 34,
+        "skill_name": "Exponents",
+        "pedagogical_text": "Mathematical Concept: Exponents. This skill requires the student to deeply understand and apply the principles of Exponents. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Exponents and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 35,
+        "skill_name": "Finding Percents",
+        "pedagogical_text": "Mathematical Concept: Finding Percents. This skill requires the student to deeply understand and apply the principles of Finding Percents. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Finding Percents and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 36,
+        "skill_name": "Finding Slope From Equation",
+        "pedagogical_text": "Mathematical Concept: Finding Slope From Equation. This skill requires the student to deeply understand and apply the principles of Finding Slope From Equation. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Finding Slope From Equation and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 37,
+        "skill_name": "Finding Slope From Situation",
+        "pedagogical_text": "Mathematical Concept: Finding Slope From Situation. This skill requires the student to deeply understand and apply the principles of Finding Slope From Situation. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Finding Slope From Situation and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 38,
+        "skill_name": "Finding Slope from Ordered Pairs",
+        "pedagogical_text": "Mathematical Concept: Finding Slope from Ordered Pairs. This skill requires the student to deeply understand and apply the principles of Finding Slope from Ordered Pairs. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Finding Slope from Ordered Pairs and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 39,
+        "skill_name": "Fraction Of",
+        "pedagogical_text": "Mathematical Concept: Fraction Of. This skill requires the student to deeply understand and apply the principles of Fraction Of. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Fraction Of and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 40,
+        "skill_name": "Greatest Common Factor",
+        "pedagogical_text": "Mathematical Concept: Greatest Common Factor. This skill requires the student to deeply understand and apply the principles of Greatest Common Factor. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Greatest Common Factor and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 41,
+        "skill_name": "Histogram as Table or Graph",
+        "pedagogical_text": "Mathematical Concept: Histogram as Table or Graph. This skill requires the student to deeply understand and apply the principles of Histogram as Table or Graph. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Histogram as Table or Graph and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 42,
+        "skill_name": "Intercept",
+        "pedagogical_text": "Mathematical Concept: Intercept. This skill requires the student to deeply understand and apply the principles of Intercept. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Intercept and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 43,
+        "skill_name": "Interior Angles Figures with More than 3 Sides",
+        "pedagogical_text": "Mathematical Concept: Interior Angles Figures with More than 3 Sides. This skill requires the student to deeply understand and apply the principles of Interior Angles Figures with More than 3 Sides. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Interior Angles Figures with More than 3 Sides and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 44,
+        "skill_name": "Interior Angles Triangle",
+        "pedagogical_text": "Mathematical Concept: Interior Angles Triangle. This skill requires the student to deeply understand and apply the principles of Interior Angles Triangle. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Interior Angles Triangle and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 45,
+        "skill_name": "Interpreting Coordinate Graphs",
+        "pedagogical_text": "Mathematical Concept: Interpreting Coordinate Graphs. This skill requires the student to deeply understand and apply the principles of Interpreting Coordinate Graphs. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Interpreting Coordinate Graphs and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 46,
+        "skill_name": "Least Common Multiple",
+        "pedagogical_text": "Mathematical Concept: Least Common Multiple. This skill requires the student to deeply understand and apply the principles of Least Common Multiple. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Least Common Multiple and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 47,
+        "skill_name": "Linear Equations",
+        "pedagogical_text": "Mathematical Concept: Linear Equations. This skill requires the student to deeply understand and apply the principles of Linear Equations. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Linear Equations and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 48,
+        "skill_name": "Mean",
+        "pedagogical_text": "Mathematical Concept: Mean. This skill requires the student to deeply understand and apply the principles of Mean. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Mean and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 49,
+        "skill_name": "Median",
+        "pedagogical_text": "Mathematical Concept: Median. This skill requires the student to deeply understand and apply the principles of Median. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Median and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 50,
+        "skill_name": "Midpoint",
+        "pedagogical_text": "Mathematical Concept: Midpoint. This skill requires the student to deeply understand and apply the principles of Midpoint. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Midpoint and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 51,
+        "skill_name": "Mode",
+        "pedagogical_text": "Mathematical Concept: Mode. This skill requires the student to deeply understand and apply the principles of Mode. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Mode and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 52,
+        "skill_name": "Multiplication Fractions",
+        "pedagogical_text": "Mathematical Concept: Multiplication Fractions. This skill requires the student to deeply understand and apply the principles of Multiplication Fractions. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Multiplication Fractions and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 53,
+        "skill_name": "Multiplication Whole Numbers",
+        "pedagogical_text": "Mathematical Concept: Multiplication Whole Numbers. This skill requires the student to deeply understand and apply the principles of Multiplication Whole Numbers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Multiplication Whole Numbers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 54,
+        "skill_name": "Multiplication and Division Integers",
+        "pedagogical_text": "Mathematical Concept: Multiplication and Division Integers. This skill requires the student to deeply understand and apply the principles of Multiplication and Division Integers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Multiplication and Division Integers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 55,
+        "skill_name": "Multiplication and Division Positive Decimals",
+        "pedagogical_text": "Mathematical Concept: Multiplication and Division Positive Decimals. This skill requires the student to deeply understand and apply the principles of Multiplication and Division Positive Decimals. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Multiplication and Division Positive Decimals and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 56,
+        "skill_name": "Nets of 3D Figures",
+        "pedagogical_text": "Mathematical Concept: Nets of 3D Figures. This skill requires the student to deeply understand and apply the principles of Nets of 3D Figures. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Nets of 3D Figures and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 57,
+        "skill_name": "Number Line",
+        "pedagogical_text": "Mathematical Concept: Number Line. This skill requires the student to deeply understand and apply the principles of Number Line. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Number Line and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 58,
+        "skill_name": "Order of Operations +,-,/,* () positive reals",
+        "pedagogical_text": "Mathematical Concept: Order of Operations +,-,/,* () positive reals. This skill requires the student to deeply understand and apply the principles of Order of Operations +,-,/,* () positive reals. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Order of Operations +,-,/,* () positive reals and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 59,
+        "skill_name": "Order of Operations All",
+        "pedagogical_text": "Mathematical Concept: Order of Operations All. This skill requires the student to deeply understand and apply the principles of Order of Operations All. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Order of Operations All and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 60,
+        "skill_name": "Ordering Fractions",
+        "pedagogical_text": "Mathematical Concept: Ordering Fractions. This skill requires the student to deeply understand and apply the principles of Ordering Fractions. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Ordering Fractions and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 61,
+        "skill_name": "Ordering Integers",
+        "pedagogical_text": "Mathematical Concept: Ordering Integers. This skill requires the student to deeply understand and apply the principles of Ordering Integers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Ordering Integers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 62,
+        "skill_name": "Ordering Positive Decimals",
+        "pedagogical_text": "Mathematical Concept: Ordering Positive Decimals. This skill requires the student to deeply understand and apply the principles of Ordering Positive Decimals. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Ordering Positive Decimals and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 63,
+        "skill_name": "Ordering Real Numbers",
+        "pedagogical_text": "Mathematical Concept: Ordering Real Numbers. This skill requires the student to deeply understand and apply the principles of Ordering Real Numbers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Ordering Real Numbers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 64,
+        "skill_name": "Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable",
+        "pedagogical_text": "Mathematical Concept: Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable. This skill requires the student to deeply understand and apply the principles of Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 65,
+        "skill_name": "Pattern Finding",
+        "pedagogical_text": "Mathematical Concept: Pattern Finding. This skill requires the student to deeply understand and apply the principles of Pattern Finding. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Pattern Finding and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 66,
+        "skill_name": "Percent Discount",
+        "pedagogical_text": "Mathematical Concept: Percent Discount. This skill requires the student to deeply understand and apply the principles of Percent Discount. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Percent Discount and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 67,
+        "skill_name": "Percent Of",
+        "pedagogical_text": "Mathematical Concept: Percent Of. This skill requires the student to deeply understand and apply the principles of Percent Of. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Percent Of and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 68,
+        "skill_name": "Percents",
+        "pedagogical_text": "Mathematical Concept: Percents. This skill requires the student to deeply understand and apply the principles of Percents. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Percents and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 69,
+        "skill_name": "Perimeter of a Polygon",
+        "pedagogical_text": "Mathematical Concept: Perimeter of a Polygon. This skill requires the student to deeply understand and apply the principles of Perimeter of a Polygon. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Perimeter of a Polygon and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 70,
+        "skill_name": "Polynomial Factors",
+        "pedagogical_text": "Mathematical Concept: Polynomial Factors. This skill requires the student to deeply understand and apply the principles of Polynomial Factors. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Polynomial Factors and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 71,
+        "skill_name": "Prime Number",
+        "pedagogical_text": "Mathematical Concept: Prime Number. This skill requires the student to deeply understand and apply the principles of Prime Number. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Prime Number and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 72,
+        "skill_name": "Probability of Two Distinct Events",
+        "pedagogical_text": "Mathematical Concept: Probability of Two Distinct Events. This skill requires the student to deeply understand and apply the principles of Probability of Two Distinct Events. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Probability of Two Distinct Events and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 73,
+        "skill_name": "Probability of a Single Event",
+        "pedagogical_text": "Mathematical Concept: Probability of a Single Event. This skill requires the student to deeply understand and apply the principles of Probability of a Single Event. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Probability of a Single Event and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 74,
+        "skill_name": "Proportion",
+        "pedagogical_text": "Mathematical Concept: Proportion. This skill requires the student to deeply understand and apply the principles of Proportion. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Proportion and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 75,
+        "skill_name": "Pythagorean Theorem",
+        "pedagogical_text": "Mathematical Concept: Pythagorean Theorem. This skill requires the student to deeply understand and apply the principles of Pythagorean Theorem. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Pythagorean Theorem and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 76,
+        "skill_name": "Quadratic Formula to Solve Quadratic Equation",
+        "pedagogical_text": "Mathematical Concept: Quadratic Formula to Solve Quadratic Equation. This skill requires the student to deeply understand and apply the principles of Quadratic Formula to Solve Quadratic Equation. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Quadratic Formula to Solve Quadratic Equation and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 77,
+        "skill_name": "Range",
+        "pedagogical_text": "Mathematical Concept: Range. This skill requires the student to deeply understand and apply the principles of Range. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Range and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 78,
+        "skill_name": "Rate",
+        "pedagogical_text": "Mathematical Concept: Rate. This skill requires the student to deeply understand and apply the principles of Rate. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Rate and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 79,
+        "skill_name": "Reading a Ruler or Scale",
+        "pedagogical_text": "Mathematical Concept: Reading a Ruler or Scale. This skill requires the student to deeply understand and apply the principles of Reading a Ruler or Scale. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Reading a Ruler or Scale and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 80,
+        "skill_name": "Recognize Linear Pattern",
+        "pedagogical_text": "Mathematical Concept: Recognize Linear Pattern. This skill requires the student to deeply understand and apply the principles of Recognize Linear Pattern. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Recognize Linear Pattern and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 81,
+        "skill_name": "Recognize Quadratic Pattern",
+        "pedagogical_text": "Mathematical Concept: Recognize Quadratic Pattern. This skill requires the student to deeply understand and apply the principles of Recognize Quadratic Pattern. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Recognize Quadratic Pattern and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 82,
+        "skill_name": "Reflection",
+        "pedagogical_text": "Mathematical Concept: Reflection. This skill requires the student to deeply understand and apply the principles of Reflection. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Reflection and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 83,
+        "skill_name": "Rotations",
+        "pedagogical_text": "Mathematical Concept: Rotations. This skill requires the student to deeply understand and apply the principles of Rotations. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Rotations and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 84,
+        "skill_name": "Rounding",
+        "pedagogical_text": "Mathematical Concept: Rounding. This skill requires the student to deeply understand and apply the principles of Rounding. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Rounding and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 85,
+        "skill_name": "Scale Factor",
+        "pedagogical_text": "Mathematical Concept: Scale Factor. This skill requires the student to deeply understand and apply the principles of Scale Factor. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Scale Factor and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 86,
+        "skill_name": "Scatter Plot",
+        "pedagogical_text": "Mathematical Concept: Scatter Plot. This skill requires the student to deeply understand and apply the principles of Scatter Plot. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Scatter Plot and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 87,
+        "skill_name": "Scientific Notation",
+        "pedagogical_text": "Mathematical Concept: Scientific Notation. This skill requires the student to deeply understand and apply the principles of Scientific Notation. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Scientific Notation and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 88,
+        "skill_name": "Simplifying Expressions positive exponents",
+        "pedagogical_text": "Mathematical Concept: Simplifying Expressions positive exponents. This skill requires the student to deeply understand and apply the principles of Simplifying Expressions positive exponents. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Simplifying Expressions positive exponents and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 89,
+        "skill_name": "Slope",
+        "pedagogical_text": "Mathematical Concept: Slope. This skill requires the student to deeply understand and apply the principles of Slope. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Slope and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 90,
+        "skill_name": "Solving Inequalities",
+        "pedagogical_text": "Mathematical Concept: Solving Inequalities. This skill requires the student to deeply understand and apply the principles of Solving Inequalities. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Solving Inequalities and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 91,
+        "skill_name": "Solving Systems of Linear Equations",
+        "pedagogical_text": "Mathematical Concept: Solving Systems of Linear Equations. This skill requires the student to deeply understand and apply the principles of Solving Systems of Linear Equations. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Solving Systems of Linear Equations and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 92,
+        "skill_name": "Solving Systems of Linear Equations by Graphing",
+        "pedagogical_text": "Mathematical Concept: Solving Systems of Linear Equations by Graphing. This skill requires the student to deeply understand and apply the principles of Solving Systems of Linear Equations by Graphing. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Solving Systems of Linear Equations by Graphing and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 93,
+        "skill_name": "Solving for a variable",
+        "pedagogical_text": "Mathematical Concept: Solving for a variable. This skill requires the student to deeply understand and apply the principles of Solving for a variable. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Solving for a variable and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 94,
+        "skill_name": "Square Root",
+        "pedagogical_text": "Mathematical Concept: Square Root. This skill requires the student to deeply understand and apply the principles of Square Root. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Square Root and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 95,
+        "skill_name": "Stem and Leaf Plot",
+        "pedagogical_text": "Mathematical Concept: Stem and Leaf Plot. This skill requires the student to deeply understand and apply the principles of Stem and Leaf Plot. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Stem and Leaf Plot and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 96,
+        "skill_name": "Subtraction Whole Numbers",
+        "pedagogical_text": "Mathematical Concept: Subtraction Whole Numbers. This skill requires the student to deeply understand and apply the principles of Subtraction Whole Numbers. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Subtraction Whole Numbers and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 97,
+        "skill_name": "Surface Area Cylinder",
+        "pedagogical_text": "Mathematical Concept: Surface Area Cylinder. This skill requires the student to deeply understand and apply the principles of Surface Area Cylinder. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Surface Area Cylinder and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 98,
+        "skill_name": "Surface Area Rectangular Prism",
+        "pedagogical_text": "Mathematical Concept: Surface Area Rectangular Prism. This skill requires the student to deeply understand and apply the principles of Surface Area Rectangular Prism. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Surface Area Rectangular Prism and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 99,
+        "skill_name": "Table",
+        "pedagogical_text": "Mathematical Concept: Table. This skill requires the student to deeply understand and apply the principles of Table. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Table and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 100,
+        "skill_name": "Translations",
+        "pedagogical_text": "Mathematical Concept: Translations. This skill requires the student to deeply understand and apply the principles of Translations. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Translations and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 101,
+        "skill_name": "Unit Conversion Within a System",
+        "pedagogical_text": "Mathematical Concept: Unit Conversion Within a System. This skill requires the student to deeply understand and apply the principles of Unit Conversion Within a System. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Unit Conversion Within a System and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 102,
+        "skill_name": "Unit Rate",
+        "pedagogical_text": "Mathematical Concept: Unit Rate. This skill requires the student to deeply understand and apply the principles of Unit Rate. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Unit Rate and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 103,
+        "skill_name": "Venn Diagram",
+        "pedagogical_text": "Mathematical Concept: Venn Diagram. This skill requires the student to deeply understand and apply the principles of Venn Diagram. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Venn Diagram and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 104,
+        "skill_name": "Volume Cylinder",
+        "pedagogical_text": "Mathematical Concept: Volume Cylinder. This skill requires the student to deeply understand and apply the principles of Volume Cylinder. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Volume Cylinder and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 105,
+        "skill_name": "Volume Rectangular Prism",
+        "pedagogical_text": "Mathematical Concept: Volume Rectangular Prism. This skill requires the student to deeply understand and apply the principles of Volume Rectangular Prism. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Volume Rectangular Prism and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 106,
+        "skill_name": "Volume Sphere",
+        "pedagogical_text": "Mathematical Concept: Volume Sphere. This skill requires the student to deeply understand and apply the principles of Volume Sphere. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Volume Sphere and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 107,
+        "skill_name": "Write Linear Equation from Graph",
+        "pedagogical_text": "Mathematical Concept: Write Linear Equation from Graph. This skill requires the student to deeply understand and apply the principles of Write Linear Equation from Graph. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Write Linear Equation from Graph and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 108,
+        "skill_name": "Write Linear Equation from Ordered Pairs",
+        "pedagogical_text": "Mathematical Concept: Write Linear Equation from Ordered Pairs. This skill requires the student to deeply understand and apply the principles of Write Linear Equation from Ordered Pairs. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Write Linear Equation from Ordered Pairs and avoiding common algebraic or arithmetic misconceptions associated with it."
+    },
+    {
+        "skill_id": 109,
+        "skill_name": "Write Linear Equation from Situation",
+        "pedagogical_text": "Mathematical Concept: Write Linear Equation from Situation. This skill requires the student to deeply understand and apply the principles of Write Linear Equation from Situation. It is mathematically related to its root domain in middle school mathematics. Mastery involves recognizing the patterns of Write Linear Equation from Situation and avoiding common algebraic or arithmetic misconceptions associated with it."
+    }
+]
