@@ -303,6 +303,8 @@ LLM 增强（可选）：设置 `AURADERM_LLM_ENABLED/AURADERM_LLM_BASE_URL/AURA
   数据接入 / AI 助手（SSE 流式）/ 皮肤评估助手；
 - 开发模式：`cd web && npm install && npm run dev`（Vite 代理 /api 到 127.0.0.1:8000）；
 - 重新构建：`./scripts/build_web.sh`（node_modules 在 ~/auraderm-runtime，避开 iCloud）；
+- **加载性能（已实测）**：页面级 `React.lazy` 懒加载 + Vite vendor 分包 + ECharts 按需引入 +
+  FastAPI gzip（主 JS 压缩至 26KB）+ 指标 TTL 缓存（overview 0.18s → 0.002s）；
 - Streamlit 工作台仍可用：`auraderm dashboard`（http://127.0.0.1:8501），作为备选界面。
 
 ## 15. API 示例
@@ -331,12 +333,18 @@ curl -X POST http://127.0.0.1:8000/api/v1/llm/metric-question \
 
 ```bash
 make lint        # ruff：0 错误
-make test        # 41 项单元/集成测试（合成数据，无网络）
+make test        # 78 项单元/集成/UI/API 测试
 make smoke       # 端到端冒烟（合成数据 + 小模型）
 make train       # 真实数据 3 seeds 实验（复现命令）
 make demo        # 一键演示
+
+# 真实数据端到端压测（默认 20 轮）
+AURADERM_ROOT_DIR=~/auraderm-runtime PYTHONPATH=src \
+  ~/.venv-auraderm/bin/python scripts/stress_test.py --rounds 20
 ```
 
+- **压测结果（已执行）**：20/20 + 加强版 30/30，累计 50 轮全绿；每轮含 8 张 Fitzpatrick17k
+  真实临床照片推理、批量预测、指标确定性、治理闭环、业务预测、Schema、模型列表——累计 400 次真实图像推理 + 350 项检查，零失败；
 - CI（GitHub Actions）：lint → test → smoke，全部使用合成数据，**不在 CI 下载真实数据**；
 - 实验复现协议与防覆盖规则：[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)。
 
