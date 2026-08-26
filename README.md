@@ -5,7 +5,7 @@
 > 先把数据管好、把问题找出来，再把预测做成可验证、可解释、诚实的辅助工具。
 > **不是诊断系统，不替代医生，不直接向患者提供诊断或治疗建议。**
 
-![CI](https://img.shields.io/github/actions/workflow/status/weijiakang8-dotcom/RAG-KT-Project/ci.yml?branch=main)
+![CI](https://img.shields.io/github/actions/workflow/status/weijiakang8-dotcom/AuraDerm/ci.yml?branch=main)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
 ![Tests](https://img.shields.io/badge/tests-78%20passed-brightgreen)

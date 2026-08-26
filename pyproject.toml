@@ -71,7 +71,7 @@ dev = [
 auraderm = "auraderm.cli:main"
 
 [project.urls]
-Repository = "https://github.com/weijiakang8-dotcom/RAG-KT-Project"
+Repository = "https://github.com/weijiakang8-dotcom/AuraDerm"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/auraderm"]

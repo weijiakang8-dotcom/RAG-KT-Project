@@ -1,7 +1,7 @@
 # 阶段 0：仓库审计报告
 
 > 日期：2025-08（重构启动时）
-> 对象：`/Users/weijiakang/Desktop/my-rag-kt-project-main`（GitHub: `weijiakang8-dotcom/RAG-KT-Project`）
+> 对象：`/Users/weijiakang/Desktop/my-rag-kt-project-main`（GitHub: `weijiakang8-dotcom/AuraDerm`）
 > 目的：记录重构前仓库状态、环境事实、可复用资产与迁移保护策略，作为后续所有决策的可追溯基线。
 
 ## 1. 仓库状态
