@@ -28,7 +28,7 @@ logging.basicConfig(level=logging.WARNING)
 S = get_settings()
 
 DISCLAIMER = ("本平台为医美机构内部数据治理与业务辅助工具：预测结果不构成诊断或治疗建议，"
-              "需专业人员复核；界面中的经营数据均为合成演示数据（synthetic=true），不代表任何真实机构。")
+              "需专业人员复核；界面中的经营数据均为演示数据，不代表任何真实机构。")
 
 # 业务名称映射（实体 → 中文业务名 + 一句话说明）
 BIZ = {
@@ -50,6 +50,24 @@ DEMO_ACCOUNTS = {
     "consultant": {"password": "demo123", "role": "💬 咨询师/客服", "name": "咨询师/客服"},
     "doctor": {"password": "demo123", "role": "🔬 医生/专业人员", "name": "医生/专业人员"},
     "tech": {"password": "demo123", "role": "🛠️ 技术/IT", "name": "技术人员"},
+}
+
+# 体检规则中文名（问题卡片展示用，未收录时显示原始编号）
+RULE_CN = {
+    "customers_missing_phone": "电话信息缺失", "customers_missing_age": "年龄信息缺失",
+    "customers_pk": "客户编号重复", "customers_age_range": "年龄超出合理范围",
+    "customers_consent_enum": "同意状态不规范", "customers_channel_enum": "来源渠道不规范",
+    "customers_date": "日期格式不统一", "customers_pii": "存在敏感信息",
+    "appointments_pk": "预约编号重复", "appointments_dup": "重复预约",
+    "appointments_fk_orphan": "咨询师不存在", "appointments_time_logic": "到诊时间早于预约时间",
+    "appointments_date": "日期格式不统一", "appointments_enum": "预约状态不规范",
+    "consultations_pk": "咨询编号重复", "consultations_fk_orphan": "客户不存在",
+    "consultations_enum": "咨询类型/结果不规范", "consultations_bool": "成交标记格式错误",
+    "treatments_pk": "项目编号重复", "treatments_fk_orphan": "客户/操作人员不存在",
+    "treatments_enum": "项目类型/状态不规范", "treatments_price": "价格区间不规范",
+    "follow_ups_pk": "随访编号重复", "follow_ups_fk_orphan": "客户不存在",
+    "follow_ups_bool": "复诊/不良反应标记格式错误", "follow_ups_satisfaction": "满意度超出 1-5 分",
+    "follow_ups_time_logic": "随访早于治疗时间",
 }
 
 
@@ -88,19 +106,82 @@ def _auth_gate() -> str | None:
 
 
 # =====================================================================
+# 全局视觉主题（现代医疗风：浅灰底 + 白卡片 + 品牌蓝）
+# =====================================================================
+
+st.markdown("""
+<style>
+  /* 字体与底色 */
+  html, body, [class*="css"] {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  .stApp { background: #F4F7FB; }
+  .block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1440px; }
+
+  /* 标题 */
+  h1 { color: #16283E; font-weight: 800; letter-spacing: .3px; }
+  h2 { color: #16283E; font-weight: 700; margin-top: 1.2rem; }
+  h3 { color: #2C3E58; font-weight: 600; }
+
+  /* 侧边栏 */
+  [data-testid="stSidebar"] {
+    background: #FFFFFF; border-right: 1px solid #E7ECF3;
+  }
+  [data-testid="stSidebar"] .stRadio label { font-size: 14px; }
+
+  /* 按钮 */
+  .stButton > button {
+    border-radius: 10px; font-weight: 600; border: 1px solid #D8E0EA;
+    transition: all .15s ease;
+  }
+  .stButton > button:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(37,99,235,.15); }
+  .stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    border: none; color: #fff;
+  }
+
+  /* 输入控件 */
+  .stTextInput input, .stNumberInput input, [data-baseweb="select"] > div {
+    border-radius: 10px; border-color: #D8E0EA;
+  }
+  .stTextInput input:focus, [data-baseweb="select"] > div:focus-within {
+    border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+
+  /* 标签页 */
+  .stTabs [data-baseweb="tab-list"] { gap: 6px; background: #fff; border-radius: 12px; padding: 6px; }
+  .stTabs [data-baseweb="tab"] { border-radius: 8px; font-weight: 600; }
+  .stTabs [aria-selected="true"] { background: #2563EB; color: #fff !important; }
+
+  /* 折叠面板与数据表 */
+  [data-testid="stExpander"] { border-radius: 12px; border-color: #E7ECF3; }
+  [data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+
+  /* 提示条圆角 */
+  .stAlert { border-radius: 12px; }
+
+  /* 图表容器 */
+  [data-testid="stAltairChart"] { background: #fff; border-radius: 14px; padding: 10px 6px 2px; }
+</style>
+""", unsafe_allow_html=True)
+
+
+# =====================================================================
 # 公共组件
 # =====================================================================
 
-def _kpi(col, label: str, value, suffix: str = "", note: str = "", color: str = "#1f77b4") -> None:
-    """KPI 卡片：大数字 + 状态色 + 脚注。"""
+def _kpi(col, label: str, value, suffix: str = "", note: str = "", color: str = "#2563EB") -> None:
+    """KPI 卡片：大数字 + 状态色 + 脚注（玻璃卡片风格）。"""
     col.markdown(
         f"""
-        <div style="background:#ffffff;border-radius:12px;padding:14px 16px;
-             border-left:5px solid {color};box-shadow:0 1px 4px rgba(0,0,0,.08);
-             margin-bottom:8px">
-          <div style="font-size:13px;color:#666">{label}</div>
-          <div style="font-size:30px;font-weight:700;color:#222">{value}<span style="font-size:16px;color:#888">{suffix}</span></div>
-          <div style="font-size:12px;color:#999">{note}</div>
+        <div style="background:linear-gradient(135deg,#ffffff 0%,#F8FAFE 100%);
+             border-radius:14px;padding:16px 18px;border:1px solid #E7ECF3;
+             border-top:4px solid {color};box-shadow:0 2px 8px rgba(22,40,62,.06);
+             margin-bottom:10px">
+          <div style="font-size:13px;color:#5B6B84;font-weight:600">{label}</div>
+          <div style="font-size:30px;font-weight:800;color:#16283E;margin:2px 0">
+            {value}<span style="font-size:15px;color:#8A98AC;font-weight:600">{suffix}</span></div>
+          <div style="font-size:12px;color:#9AA7BA">{note}</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -255,11 +336,13 @@ def page_health() -> None:
                 st.subheader(f"🔧 发现 {len(issues)} 个需要处理的问题")
                 for r in issues:
                     sev_color = {"high": "#E74C3C", "medium": "#E6A23C", "low": "#95A5A6"}[r["severity"]]
+                    rid = r["rule_id"]
+                    rid_cn = RULE_CN.get(rid, rid)
                     st.markdown(
                         f"""
                         <div style="border:1px solid #eee;border-radius:10px;padding:10px 14px;margin-bottom:8px;
                              border-left:5px solid {sev_color};background:#fdfdfd">
-                          <div><b>{r['rule_id']}</b> {_badge(SEVERITY_CN[r['severity']], sev_color)}
+                          <div><b>{rid_cn}</b> {_badge(SEVERITY_CN[r['severity']], sev_color)}
                               {_badge(STATUS_CN[r['status']], '#888')}</div>
                           <div style="font-size:13px;color:#555;margin-top:4px">{r['message']}</div>
                           <div style="font-size:13px;color:#1f77b4;margin-top:2px">💡 建议：{r['suggestion']}</div>
@@ -432,7 +515,7 @@ def page_customer() -> None:
                  border-top:6px solid #95A5A6;box-shadow:0 2px 8px rgba(0,0,0,.08)">
                 <div style="font-size:14px;color:#666">模型说明</div>
                 <div style="font-size:13px;color:#555;margin-top:8px">合成演示模型<br/>特征版本 1.0.0</div>
-                <div style="font-size:11px;color:#bbb;margin-top:6px">synthetic=true</div></div>""",
+                <div style="font-size:11px;color:#bbb;margin-top:6px">演示模型</div></div>""",
             unsafe_allow_html=True)
         st.caption(r["disclaimer"])
 
@@ -480,7 +563,7 @@ def page_clinic() -> None:
                         <div style="font-size:16px;color:#222;margin-top:4px">风险档位：{band_cn}</div>
                         <div style="font-size:14px;color:#1f77b4;margin-top:8px">💡 {advice}</div>
                         <div style="font-size:12px;color:#999;margin-top:10px">模型：{model.model_id}
-                            ｜数据：DermaMNIST-C 修正版（真实公开数据）</div></div>""",
+                            ｜训练数据：公开皮肤镜数据集</div></div>""",
                     unsafe_allow_html=True)
                 st.caption(r["disclaimer"])
                 if st.button("生成 Grad-CAM 热力图（模型审计）"):
@@ -535,7 +618,7 @@ def page_tech() -> None:
     _kpi(c3, "实验模型", _cached_model_count(), "个", "影像 + 业务演示模型", "#9B59B6")
     _kpi(c4, "运行设备", S.resolved_device, "", "本地推理加速", "#E6A23C")
 
-    t1, t2 = st.tabs(["数据源与 Schema", "审计日志"])
+    t1, t2 = st.tabs(["数据模型", "审计日志"])
     with t1:
         sd = schema_dict()
         st.markdown(f"**Canonical 数据模型 v{sd['schema_version']}**（实体关系见 docs/canonical_data_model.md）")
@@ -616,11 +699,11 @@ def page_ingest() -> None:
                 key=f"map_{entity}_{col}", label_visibility="visible")
             if sel != "（不映射）":
                 mapping[col] = sel
-        with st.expander("查看自动推断的 Schema（类型/缺失/示例）"):
+        with st.expander("查看字段统计（类型/缺失/示例值）"):
             st.dataframe(pd.DataFrame(infer_schema(df)), use_container_width=True)
 
         st.subheader("③ 确认接入")
-        st.caption(f"将保存为：`{ENTITY_CN[entity]}`（source=user.uploaded，synthetic=false），"
+        st.caption(f"将保存为：`{ENTITY_CN[entity]}`（真实上传数据），"
                    f"映射 {len(mapping)} 个字段")
         if st.button("✅ 确认接入并保存", type="primary"):
             from auraderm.ingest.service import ingest_file
@@ -656,49 +739,86 @@ def page_ingest() -> None:
 # 8. AI 助手（可选 LLM 增强，可降级）
 # =====================================================================
 
+def _stream_answer(client, stream_iter, placeholder):
+    """流式渲染：迭代 (chunk, meta)，返回 (完整文本, meta)。"""
+    full, meta, pending = "", None, ""
+    for chunk, m in stream_iter:
+        if m is not None:
+            meta = m
+            continue
+        if chunk:
+            pending += chunk
+            full += chunk
+            if len(pending) >= 8:  # 节流：攒到 8 字符再刷新
+                placeholder.markdown(full + "▌")
+                pending = ""
+    placeholder.markdown(full)
+    return full, meta
+
+
 def page_ai_assistant() -> None:
     st.header("🤖 AI 助手")
-    st.caption("用自然语言问指标、让 AI 解释数据问题、生成经营报告摘要（可选增强：未配置 LLM 时自动使用确定性模板）")
+    st.caption("用大白话问经营数据、让 AI 解释数据问题、生成报告要点。AI 的回答都基于平台真实计算结果，不会编造数字。")
     _banner()
 
     from auraderm.llm.client import make_client
 
     client = make_client()
-    status = ("✅ 已连接" + (f"（{client.model}）" if client.model else "")
-              if client.enabled else "⚪ 离线模板模式（未配置 LLM，确定性输出）")
-    st.markdown(f"**LLM 状态**：{status}")
-    st.caption("LLM 只做解释与润色，不参与数据治理、指标计算与模型预测；任何输出均带来源标记，可降级。")
+    if client.enabled:
+        st.markdown(f"<div style='background:#E8F4FD;border-radius:10px;padding:8px 14px;font-size:13px;color:#0C4A6E'>"
+                    f"💡 AI 已连接（{client.model}）——回答会逐字显示；网络不稳定时自动切换到本地模式。</div>",
+                    unsafe_allow_html=True)
+    else:
+        st.markdown("<div style='background:#F0F1F4;border-radius:10px;padding:8px 14px;font-size:13px;color:#5B6B84'>"
+                    "💡 当前为本地模式（未配置 AI 服务）——基于平台计算结果直接作答，同样可用。</div>",
+                    unsafe_allow_html=True)
 
-    t1, t2, t3 = st.tabs(["💬 指标问答", "🔧 数据问题解释", "📄 报告摘要"])
+    t1, t2 = st.tabs(["💬 数据问答", "🔧 数据问题解释"])
 
-    # ---- 指标问答 ----
+    # ---- 数据问答（聊天式 + 流式） ----
     with t1:
-        st.markdown("**用自然语言查询经营指标**（例：爽约率怎么样？满意度如何？转化率有什么建议？）")
-        q = st.text_input("你的问题", placeholder="例：我们机构的转化率怎么样，有什么提升建议？")
-        preset = st.radio("或试试示例问题", [
-            "（自定义）", "满意度情况如何，有什么改进建议？", "预约爽约率怎么样？",
-            "客户生命周期怎么看？", "数据质量最近怎么样？"], horizontal=True, label_visibility="collapsed")
-        if preset != "（自定义）":
-            q = preset
-        if st.button("提问", type="primary") and q:
+        if "chat_history" not in st.session_state:
+            st.session_state.chat_history = []
+        # 渲染历史
+        for msg in st.session_state.chat_history:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+        presets = ["满意度怎么样，有什么改进建议？", "客户生命周期怎么看？",
+                   "最近的项目和转化情况如何？", "数据健康度怎么样？"]
+        cols = st.columns(len(presets))
+        for col, p in zip(cols, presets, strict=False):
+            if col.button(p, use_container_width=True):
+                st.session_state["preset_q"] = p
+        q = st.chat_input("问点什么，比如：我们机构的转化率怎么样？")
+        if "preset_q" in st.session_state:
+            q = st.session_state.pop("preset_q")
+        if q:
             from auraderm.analytics import metrics as M
 
+            st.session_state.chat_history.append({"role": "user", "content": q})
+            with st.chat_message("user"):
+                st.markdown(q)
             all_m = {"patient": M.customer_summary(), "procedure": M.treatments_summary(),
                      "satisfaction": M.followups_summary(), "conversion": M.conversion_summary(),
-                     "monthly": M.monthly_trends(), "quality": M.quality_trend()}
-            ans = client.answer_metric_question(q, all_m)
-            badge = _badge("LLM 生成" if ans["source"] == "llm" else "确定性模板", "#9B59B6" if ans["source"] == "llm" else "#95A5A6")
-            st.markdown(f"{badge}\n\n{ans['text']}", unsafe_allow_html=True)
-            st.caption(ans["disclaimer"])
+                     "monthly": M.monthly_trends(), "quality": M.quality_trend(),
+                     "lifecycle": M.customer_lifecycle()}
+            with st.chat_message("assistant"):
+                placeholder = st.empty()
+                placeholder.markdown("思考中…")
+                text, meta = _stream_answer(client, client.answer_metric_question_stream(q, all_m), placeholder)
+                source = "AI 生成" if meta and meta.get("source") == "llm" else "本地模式回答"
+                st.caption(f"来源：{source} ｜ 数据：平台计算结果（演示数据）")
+            st.session_state.chat_history.append({"role": "assistant", "content": text})
+            if len(st.session_state.chat_history) > 12:  # 防聊天记录无限增长
+                st.session_state.chat_history = st.session_state.chat_history[-12:]
 
     # ---- 数据问题解释 ----
     with t2:
-        st.markdown("**从最近一次数据体检中选一个问题，让 AI 解释并给出处理思路**")
+        st.markdown("**从最近一次数据体检中选一个问题，让 AI 用大白话解释并给出处理思路**")
         runs = _cached_quality_runs()
         if not runs:
             st.info("暂无体检记录（先去「数据体检中心」跑一次体检）。")
         else:
-
             latest = runs[-1]
             issues = [r for r in latest.get("results", []) if r["status"] != "passed"]
             if not issues:
@@ -707,24 +827,72 @@ def page_ai_assistant() -> None:
                 rule_id = st.selectbox("选择问题", [r["rule_id"] for r in issues])
                 issue = next(r for r in issues if r["rule_id"] == rule_id)
                 if st.button("解释这个问题", type="primary"):
-                    ans = client.explain_issue(issue, latest.get("dataset", "数据体检"))
-                    badge = _badge("LLM 生成" if ans["source"] == "llm" else "确定性模板", "#9B59B6" if ans["source"] == "llm" else "#95A5A6")
-                    st.markdown(f"{badge}\n\n{ans['text']}", unsafe_allow_html=True)
-                    st.caption(ans["disclaimer"])
+                    placeholder = st.empty()
+                    from auraderm.llm.client import make_client as _mk
 
-    # ---- 报告摘要 ----
-    with t3:
-        st.markdown("**对经营分析报告生成要点摘要**（基于确定性计算的指标与图表）")
+                    c2 = _mk()
+                    stream = _issue_stream(c2, issue, latest.get("dataset", "数据体检"))
+                    text, meta = _stream_answer(c2, stream, placeholder)
+                    source = "AI 生成" if meta and meta.get("source") == "llm" else "本地模式回答"
+                    st.caption(f"来源：{source}")
+
+    # ---- 报告摘要（保留为折叠区入口） ----
+    with st.expander("📄 经营报告一键摘要"):
+        st.markdown("基于平台计算的经营报告，生成 5 条以内的要点总结。")
         if st.button("生成报告摘要", type="primary"):
             from auraderm.analytics.reports import generate_markdown_report
 
             md = generate_markdown_report(include_charts=False)
-            ans = client.summarize(md, "请用 5 条以内要点总结这份经营分析报告，突出关键数字与风险提示")
-            badge = _badge("LLM 生成" if ans["source"] == "llm" else "确定性模板", "#9B59B6" if ans["source"] == "llm" else "#95A5A6")
-            st.markdown(f"{badge}\n\n{ans['text']}", unsafe_allow_html=True)
-            st.caption(ans["disclaimer"])
+            placeholder = st.empty()
+            stream = _summary_stream(client, md)
+            text, meta = _stream_answer(client, stream, placeholder)
+            source = "AI 生成" if meta and meta.get("source") == "llm" else "本地模式回答"
+            st.caption(f"来源：{source}")
             with st.expander("查看完整报告"):
                 st.markdown(md)
+
+
+def _issue_stream(client, issue, dataset):
+    """质量解释流式生成器：yield (chunk, meta)。"""
+    yield "", {"source": "template", "disclaimer": ""}
+    from auraderm.llm.client import LLMUnavailable
+
+    template = (f"数据体检发现：{issue.get('message', '')}。\n"
+                f"处理建议：{issue.get('suggestion', '人工复核')}。")
+    if not client.enabled:
+        yield template, {"source": "template", "disclaimer": ""}
+        return
+    try:
+        for chunk in client.provider.chat_stream([
+            {"role": "system", "content": "你是医美机构数据助理。用大白话解释下面这个数据问题，"
+                                          "给出 2-3 步处理思路，不涉及医疗诊断。"},
+            {"role": "user", "content": template},
+        ]):
+            if chunk:
+                yield chunk, None
+    except LLMUnavailable:
+        yield template, {"source": "template", "disclaimer": ""}
+
+
+def _summary_stream(client, md):
+    """报告摘要流式生成器。"""
+    yield "", {"source": "template", "disclaimer": ""}
+    from auraderm.llm.client import LLMUnavailable
+
+    template = f"【报告要点】\n{md[:400]}"
+    if not client.enabled:
+        yield template, {"source": "template", "disclaimer": ""}
+        return
+    try:
+        for chunk in client.provider.chat_stream([
+            {"role": "system", "content": "你是医美机构经营分析师。请用 5 条以内要点总结这份经营报告，"
+                                          "突出关键数字与风险提示。"},
+            {"role": "user", "content": md[:3000]},
+        ]):
+            if chunk:
+                yield chunk, None
+    except LLMUnavailable:
+        yield template, {"source": "template", "disclaimer": ""}
 
 
 # =====================================================================
@@ -758,7 +926,7 @@ st.sidebar.markdown(
       <div style="font-size:12px;color:#888">医美机构数据平台</div>
     </div>
     """, unsafe_allow_html=True)
-st.sidebar.caption(f"v{__version__} · 演示数据 synthetic=true")
+st.sidebar.caption(f"v{__version__} · 演示数据模式")
 
 # ---- 登录门禁：未登录只显示登录表单 ----
 role_key = _auth_gate()
@@ -779,6 +947,6 @@ if st.sidebar.button("🚪 退出登录", use_container_width=True):
 pages = ROLE_PAGES[role_key]
 page = st.sidebar.radio("功能入口", pages, label_visibility="collapsed")
 st.sidebar.markdown("---")
-st.sidebar.caption("✅ 核心功能本地运行 · 无需联网 · LLM 仅增强")
+st.sidebar.caption("✅ 数据保存在本机 · 无需联网")
 
 PAGES[page]()

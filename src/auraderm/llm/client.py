@@ -96,6 +96,35 @@ class LLMClient:
         except LLMUnavailable:
             return {"text": facts, "intent": intent, "source": "template", "disclaimer": DISCLAIMER}
 
+    def answer_metric_question_stream(self, question: str, metrics: dict[str, Any]):
+        """流式指标问答：yield (chunk, meta)。meta 在首个 chunk 前 yield（含 source/intent）。"""
+        q = question.lower()
+        intent = self._detect_intent(q)
+        if intent is None:
+            base = ("未识别到可查询的指标意图。可尝试：客户数量、项目分布、满意度、"
+                    "转化率、月度趋势、数据质量。")
+            yield base, {"source": "template", "intent": None, "disclaimer": DISCLAIMER}
+            return
+        facts = self._render_facts(intent, metrics)
+        if not self.enabled:
+            yield facts, {"source": "template", "intent": intent, "disclaimer": DISCLAIMER}
+            return
+        messages = [
+            {"role": "system", "content": "你是医美机构数据分析助手。基于给定事实用简洁中文回答，"
+                                          "不得编造数字，不得给出医疗建议。"},
+            {"role": "user", "content": f"问题：{question}\n事实数据：\n{facts}"},
+        ]
+        try:
+            meta_sent = False
+            for chunk in self.provider.chat_stream(messages):
+                if not meta_sent:
+                    yield "", {"source": "llm", "intent": intent, "disclaimer": DISCLAIMER}
+                    meta_sent = True
+                if chunk:
+                    yield chunk, None
+        except LLMUnavailable:
+            yield facts, {"source": "template", "intent": intent, "disclaimer": DISCLAIMER}
+
     def summarize(self, context: str, question: str = "") -> dict[str, Any]:
         """对结构化内容（如报告/指标）生成要点总结；失败降级为确定性截取。"""
         template = f"【确定性摘要】以下为要点提取：\n{context[:400]}"
@@ -114,6 +143,7 @@ class LLMClient:
     @staticmethod
     def _detect_intent(q: str) -> str | None:
         intent_map = [
+            ("lifecycle", ["生命周期", "漏斗", "客户旅程"]),
             ("patient", ["患者", "客户", "病人", "customer", "patient"]),
             ("satisfaction", ["满意", "satisfaction", "回访", "投诉"]),
             ("conversion", ["转化", "conversion", "成交"]),
@@ -128,47 +158,79 @@ class LLMClient:
 
     @staticmethod
     def _render_facts(intent: str, metrics: dict[str, Any]) -> str:
-        import json  # noqa: PLC0415
+        """把结构化指标渲染为业务化中文事实（非技术人员可读，无 JSON）。"""
+
+        def fmt(v, suffix=""):
+            return f"{v}{suffix}" if v not in (None, "None", "", []) else "暂无数据"
+
+        def dist(items, names: dict[str, str], top: int = 3) -> str:
+            if not items:
+                return "暂无数据"
+            parts = []
+            for it in items[:top]:
+                # 人数优先取 c/n 字段；标签取其余第一个非空字段
+                k = it.get("c", it.get("n", ""))
+                label_key = next((str(it[x]) for x in it if x not in ("c", "n", "count") and it[x] not in (None, "")), "")
+                label = names.get(label_key, label_key)
+                parts.append(f"{label} {k} 人" if label else f"{k} 人")
+            return "、".join(parts)
 
         if intent == "patient":
             m = metrics.get("patient", {})
             if "error" in m:
                 return "暂无客户统计（缺少数据）。"
-            return (f"客户总数 {m.get('total_patients')}；平均年龄 {m.get('avg_age')}；"
-                    f"性别分布 {json.dumps(m.get('by_gender', []), ensure_ascii=False)}；"
-                    f"渠道分布 {json.dumps(m.get('by_channel', [])[:3], ensure_ascii=False)}。")
+            return (f"客户档案共 {fmt(m.get('total_customers'), ' 人')}。"
+                    f"其中女性 {dist(m.get('by_gender', []), {'female': '女性 ', 'male': '男性 ', 'unknown': '未知 '})}；"
+                    f"主要来源渠道：{dist(m.get('by_channel', []), {})}。")
+        if intent == "lifecycle":
+            m = metrics.get("lifecycle", {})
+            funnel = m.get("funnel", []) if m else []
+            if not funnel:
+                return "暂无客户生命周期数据（缺少数据）。"
+            stages = " → ".join(f"{s.get('stage')}({s.get('rate')}%)" for s in funnel)
+            return (f"客户生命周期漏斗（每 100 位客户）：{stages}。"
+                    f"复诊环节流失最多，只有约 {fmt(funnel[-1].get('rate'), '%')} 的客户走到最后一步。")
         if intent == "satisfaction":
             m = metrics.get("satisfaction", {})
             if "error" in m:
                 return "暂无满意度统计（缺少数据）。"
-            return (f"回访 {m.get('total_followups')} 条，平均满意度 {m.get('avg_satisfaction')}（1-5），"
-                    f"投诉率 {m.get('complaint_rate')}%；范围外满意度值 {m.get('out_of_range_satisfaction')} 条（数据质量问题）。")
+            return (f"近期共回访 {fmt(m.get('total_followups'), ' 位客户')}，"
+                    f"平均满意度 {fmt(m.get('avg_satisfaction'))} 分（满分 5 分），"
+                    f"复诊率 {fmt(m.get('revisit_rate'), '%')}，"
+                    f"不良反应率 {fmt(m.get('adverse_rate'), '%')}。")
         if intent == "conversion":
             m = metrics.get("conversion", {})
             if "error" in m:
                 return "暂无转化统计（缺少数据）。"
-            return (f"咨询 {m.get('total_consults')} 条，整体转化率 {m.get('overall_conversion')}%；"
-                    f"分渠道 {json.dumps(m.get('by_channel', [])[:3], ensure_ascii=False)}。")
+            return (f"近期共咨询 {fmt(m.get('total_consults'), ' 次')}，"
+                    f"整体成交转化率 {fmt(m.get('overall_conversion'), '%')}。"
+                    f"分类型：{dist(m.get('by_consult_type', []), {}, 3)}。")
         if intent == "procedure":
             m = metrics.get("procedure", {})
             if "error" in m:
                 return "暂无项目统计（缺少数据）。"
-            return (f"项目总数 {m.get('total_procedures')}；平均金额 {m.get('avg_price')}；"
-                    f"TOP 项目 {json.dumps(m.get('top_procedures', [])[:5], ensure_ascii=False)}；"
-                    f"分类分布 {json.dumps(m.get('by_category', [])[:5], ensure_ascii=False)}。")
+            types = m.get("by_type", [])
+            top = "、".join(f"{t.get('treatment_type')}({t.get('c')} 次)" for t in types[:5]) if types else "暂无数据"
+            return (f"共执行 {fmt(m.get('total_treatments'), ' 个项目')}。"
+                    f"热门项目 TOP5：{top}；"
+                    f"价格区间分布：{dist(m.get('by_price_band', []), {})}。")
         if intent == "monthly":
             m = metrics.get("monthly", {})
-            if "error" in m:
+            rows = m.get("monthly", []) if m else []
+            if not rows:
                 return "暂无月度趋势（缺少数据）。"
-            rows = m.get("monthly", [])
-            return f"月度营收：{json.dumps(rows[-6:], ensure_ascii=False)}。"
+            recent = rows[-6:]
+            parts = "；".join(f"{r.get('ym')} 营收 {fmt(r.get('revenue'), ' 元')}" for r in recent)
+            return f"近 6 个月营收趋势：{parts}。"
         if intent == "quality":
             m = metrics.get("quality", {})
-            hist = m.get("history", [])
+            hist = m.get("history", []) if m else []
             if not hist:
-                return "暂无质量报告历史（请先运行治理）。"
-            return f"最新质量报告：{json.dumps(hist[-3:], ensure_ascii=False)}。"
-        return "未知意图。"
+                return "暂无质量报告历史（请先运行数据体检）。"
+            latest = hist[-1]
+            return (f"最新一次数据体检：{latest.get('dataset', '')} 健康分 "
+                    f"{fmt(latest.get('score'), '/100')}，状态 {latest.get('status', '')}。")
+        return "未识别到可查询的指标意图。"
 
 
 def make_client(settings: Settings | None = None) -> LLMClient:

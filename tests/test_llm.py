@@ -28,13 +28,16 @@ def test_fallback_explain_issue():
 def test_fallback_metric_question():
     s = Settings(llm_enabled=False)
     c = LLMClient(s)
-    metrics = {"patient": {"synthetic": True, "total_patients": 123, "avg_age": 31.5,
+    metrics = {"patient": {"synthetic": True, "total_customers": 123,
                            "by_gender": [{"gender": "female", "c": 100}],
                            "by_channel": [{"source_channel": "微信", "c": 50}]}}
     r = c.answer_metric_question("客户总数？", metrics)
     assert r["source"] == "template"
     assert r["intent"] == "patient"
     assert "123" in r["text"]
+    # 业务化文案：无 JSON、有人类可读的中文
+    assert "[" not in r["text"]
+    assert "客户档案共 123" in r["text"]
 
 
 def test_unknown_intent():

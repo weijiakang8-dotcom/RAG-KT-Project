@@ -33,6 +33,15 @@ class LLMProvider(ABC):
     def chat(self, messages: list[dict], temperature: float = 0.3) -> str:
         """发送对话，返回文本。失败抛 LLMUnavailable。"""
 
+    def chat_stream(self, messages: list[dict], temperature: float = 0.3):
+        """流式对话：逐段 yield 文本。默认按句切分 chat 结果（模板/兜底路径）。"""
+        text = self.chat(messages, temperature=temperature)
+        import re  # noqa: PLC0415
+
+        for chunk in re.split(r"(?<=[。！？!?；\n])", text):
+            if chunk:
+                yield chunk
+
     def summarize(self, context: str, question: str = "") -> str:
         """对结构化事实生成自然语言总结（模板/LLM 均可）。"""
         return self.chat([
@@ -90,6 +99,43 @@ class OpenAICompatibleProvider(LLMProvider):
         except Exception as e:  # noqa: BLE001
             logger.warning("LLM 调用失败，降级模板: %s", e)
             raise LLMUnavailable(str(e)) from e
+
+    def chat_stream(self, messages: list[dict], temperature: float = 0.3):
+        """流式对话：SSE 逐段解析（data: 行），失败时回退按句切分。"""
+        if not self.enabled:
+            raise LLMUnavailable("LLM 未启用（缺 base_url/api_key/model）")
+        import httpx  # noqa: PLC0415
+
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": self.max_tokens,
+            "stream": True,
+        }
+        try:
+            with httpx.stream("POST", f"{self.base_url}/chat/completions",
+                              json=payload,
+                              headers={"Authorization": f"Bearer {self.api_key}"},
+                              timeout=self.timeout) as resp:
+                resp.raise_for_status()
+                for line in resp.iter_lines():
+                    if not line or not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    import json as _json  # noqa: PLC0415
+
+                    try:
+                        delta = _json.loads(data)["choices"][0]["delta"].get("content")
+                    except (KeyError, IndexError, _json.JSONDecodeError):
+                        delta = None
+                    if delta:
+                        yield delta
+        except Exception as e:  # noqa: BLE001
+            logger.warning("LLM 流式调用失败，回退整句输出: %s", e)
+            yield from super().chat_stream(messages, temperature=temperature)
 
 
 def make_provider(settings=None) -> LLMProvider:  # noqa: ANN001

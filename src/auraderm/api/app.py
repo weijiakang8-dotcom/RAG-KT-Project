@@ -250,9 +250,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         client = make_client(s)
         all_metrics = {
-            "patient": M.patient_summary(), "procedure": M.procedure_summary(),
-            "satisfaction": M.satisfaction_summary(), "conversion": M.conversion_summary(),
+            "patient": M.customer_summary(), "procedure": M.treatments_summary(),
+            "satisfaction": M.followups_summary(), "conversion": M.conversion_summary(),
             "monthly": M.monthly_trends(), "quality": M.quality_trend(),
+            "lifecycle": M.customer_lifecycle(),
         }
         return client.answer_metric_question(body.question, all_metrics)
 
