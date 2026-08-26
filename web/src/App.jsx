@@ -1,9 +1,6 @@
 import React, { useState } from 'react'
-import { ConfigProvider, Layout, Menu, Button, Space, Typography, Avatar, Dropdown } from 'antd'
-import {
-  DashboardOutlined, ExperimentOutlined, MessageOutlined, InboxOutlined,
-  SafetyCertificateOutlined, UserOutlined, LogoutOutlined, MedicineBoxOutlined,
-} from '@ant-design/icons'
+import { ConfigProvider, Layout, Menu, Typography, Space, Dropdown, Avatar } from 'antd'
+import { UserOutlined } from '@ant-design/icons'
 import zhCN from 'antd/locale/zh_CN'
 import Login from './views/Login.jsx'
 import Dashboard from './views/Dashboard.jsx'
@@ -16,11 +13,11 @@ import { ACCOUNTS } from './api.js'
 const { Sider, Header, Content } = Layout
 
 const MENU = {
-  dashboard: { label: '经营驾驶舱', icon: <DashboardOutlined />, el: <Dashboard /> },
-  health: { label: '数据体检中心', icon: <ExperimentOutlined />, el: <Health /> },
-  assistant: { label: 'AI 助手', icon: <MessageOutlined />, el: <Assistant /> },
-  ingest: { label: '数据接入', icon: <InboxOutlined />, el: <Ingest /> },
-  clinic: { label: '皮肤评估助手', icon: <MedicineBoxOutlined />, el: <Clinic /> },
+  dashboard: { label: '经营驾驶舱', el: <Dashboard /> },
+  health: { label: '数据体检中心', el: <Health /> },
+  assistant: { label: 'AI 助手', el: <Assistant /> },
+  ingest: { label: '数据接入', el: <Ingest /> },
+  clinic: { label: '皮肤评估助手', el: <Clinic /> },
 }
 
 export default function App() {
@@ -31,43 +28,57 @@ export default function App() {
 
   const pages = ACCOUNTS[auth.account].pages
   const current = pages.includes(page) ? page : pages[0]
-  const items = pages.map(k => ({ key: k, icon: MENU[k].icon, label: MENU[k].label }))
+  const items = pages.map(k => ({ key: k, label: MENU[k].label }))
 
   return (
     <ConfigProvider locale={zhCN} theme={{
-      token: { colorPrimary: '#2563EB', borderRadius: 10, fontFamily: '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif' },
-      components: { Layout: { siderBg: '#0B1F3A', headerBg: '#ffffff' }, Menu: { darkItemBg: '#0B1F3A', darkItemSelectedBg: '#2563EB' } },
+      token: {
+        colorPrimary: '#B45309',
+        colorText: '#18181B',
+        colorTextSecondary: '#71717A',
+        colorBorder: '#E4E4E7',
+        colorBgLayout: '#F7F7F8',
+        borderRadius: 10,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif',
+        fontSize: 14,
+      },
+      components: {
+        Layout: { siderBg: '#FFFFFF', headerBg: '#FFFFFF', bodyBg: '#F7F7F8' },
+        Menu: { itemBg: 'transparent', itemSelectedBg: '#F5F5F4', itemSelectedColor: '#18181B', itemColor: '#52525B', itemHoverBg: '#FAFAF9', activeBarBorderWidth: 0, itemBorderRadius: 8 },
+        Card: { headerBg: 'transparent' },
+        Button: { primaryShadow: 'none' },
+      },
     }}>
       <Layout style={{ minHeight: '100vh' }}>
-        <Sider width={220} theme="dark">
-          <div style={{ padding: '22px 20px 10px', color: '#fff' }}>
-            <div style={{ fontSize: 20, fontWeight: 800 }}>🩺 AuraDerm</div>
-            <div style={{ fontSize: 12, color: '#8FA3C0', marginTop: 2 }}>医美机构数据平台</div>
+        <Sider width={224} style={{ borderRight: '1px solid #E4E4E7' }}>
+          <div style={{ padding: '26px 24px 18px' }}>
+            <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '.2px', color: '#18181B' }}>AuraDerm</div>
+            <div style={{ fontSize: 11.5, color: '#A1A1AA', marginTop: 3, letterSpacing: '.4px' }}>MEDICAL DATA PLATFORM</div>
           </div>
-          <Menu theme="dark" mode="inline" selectedKeys={[current]} items={items} onClick={e => setPage(e.key)} />
-          <div style={{ position: 'absolute', bottom: 16, left: 20, right: 20, fontSize: 11, color: '#5E7394', lineHeight: 1.6 }}>
-            数据保存在本机 · 无需联网<br />演示数据模式（synthetic）
+          <Menu mode="inline" selectedKeys={[current]} items={items} onClick={e => setPage(e.key)}
+            style={{ borderInlineEnd: 'none', padding: '0 10px' }} />
+          <div style={{ position: 'absolute', bottom: 18, left: 24, right: 24, fontSize: 11, color: '#A1A1AA', lineHeight: 1.8 }}>
+            数据保存在本机 · 无需联网<br />演示数据模式 · 不构成医疗建议
           </div>
         </Sider>
         <Layout>
-          <Header style={{ background: '#fff', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #EDF0F5' }}>
-            <Typography.Text strong style={{ fontSize: 16, color: '#16283E' }}>
+          <Header style={{ background: '#fff', padding: '0 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E4E4E7', height: 60, lineHeight: '60px' }}>
+            <Typography.Text strong style={{ fontSize: 15, color: '#18181B', letterSpacing: '.2px' }}>
               {MENU[current].label}
             </Typography.Text>
-            <Space size="middle">
-              <SafetyCertificateOutlined style={{ color: '#10B981' }} />
+            <Space size="large">
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                预测结果不构成诊断或治疗建议，需专业人员复核
+                预测结果需专业人员复核
               </Typography.Text>
               <Dropdown menu={{ items: [
-                { key: 'role', label: `角色：${ACCOUNTS[auth.account].role}`, disabled: true },
-                { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: () => { sessionStorage.removeItem('auraderm_auth'); setAuth(null) } },
+                { key: 'role', label: `角色 · ${ACCOUNTS[auth.account].role}`, disabled: true },
+                { key: 'logout', label: '退出登录', onClick: () => { sessionStorage.removeItem('auraderm_auth'); setAuth(null) } },
               ] }}>
-                <Avatar style={{ background: '#2563EB', cursor: 'pointer' }} icon={<UserOutlined />} />
+                <Avatar size={30} style={{ background: '#18181B', cursor: 'pointer', fontSize: 13 }} icon={<UserOutlined />} />
               </Dropdown>
             </Space>
           </Header>
-          <Content style={{ padding: 24, background: '#F4F7FB' }}>
+          <Content style={{ padding: 28, background: '#F7F7F8', maxWidth: 1500, width: '100%', margin: '0 auto' }}>
             {MENU[current].el}
           </Content>
         </Layout>
