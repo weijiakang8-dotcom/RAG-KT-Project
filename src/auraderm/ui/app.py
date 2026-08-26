@@ -1,15 +1,14 @@
-"""AuraDerm Streamlit 角色化工作台（平台 v2）。
+"""AuraDerm 医美机构数据平台 · 可视化工作台（v3，面向非技术用户）。
+
+设计原则（基于医疗/医美数字化平台调研）：
+1. 业务语言：客户档案/预约/咨询/项目/随访，而非 实体/规则集/评分；
+2. KPI 卡片 + 大数字 + 状态色（绿/黄/红），一眼看懂；
+3. 图表优先（漏斗/趋势/分布），明细表格收入"查看明细"折叠区；
+4. 引导式操作：数据体检 = 一键体检 → 问题清单 → 一键修复 → 复检报告；
+5. 每个指标附"业务含义"一句话解释；
+6. 医学界面：图像上传 → 大数字概率 + 彩色档位 + 热力图并排 + 免责声明。
 
 运行：`auraderm dashboard` 或 `streamlit run src/auraderm/ui/app.py`。
-全部页面直接调用本地服务层（确定性）；LLM 增强可选且可降级。
-
-角色入口（产品结构演示，非复杂 RBAC）：
-1. 总览 Dashboard —— 全角色
-2. 数据/运营工作台 —— 治理闭环
-3. 管理者工作台 —— 业务指标
-4. 客服/咨询师工作台 —— 合成客户跟进
-5. 医疗专业人员工作台 —— 影像风险分层（非诊断）
-6. 技术/IT 工作台 —— 系统状态
 """
 
 from __future__ import annotations
@@ -28,495 +27,516 @@ logging.basicConfig(level=logging.WARNING)
 
 S = get_settings()
 
-DISCLAIMER = ("⚠️ 本平台为医疗美容机构内部数据治理与业务辅助工具；预测输出不构成诊断或治疗建议，"
-              "需专业人员复核；演示数据为合成数据（synthetic=true）。")
-POSITIONING = ("定位：面向医美机构内部的数据接入、治理、质量监控、经营分析与机器学习辅助决策平台原型。"
-               "使用公开皮肤医疗数据与明确标记的合成医美业务数据验证平台能力；不替代医生，"
-               "不直接向患者提供诊断或治疗建议。")
+DISCLAIMER = ("本平台为医美机构内部数据治理与业务辅助工具：预测结果不构成诊断或治疗建议，"
+              "需专业人员复核；界面中的经营数据均为合成演示数据（synthetic=true），不代表任何真实机构。")
 
-ROLE_PAGES = {
-    "总览 Dashboard": ["平台总览", "数据治理", "业务指标", "预测演示", "系统状态"],
-    "数据/运营工作台": ["数据接入与字典", "数据治理", "治理前后对比", "问题台账"],
-    "管理者工作台": ["业务指标", "客户生命周期", "经营趋势", "预测名单"],
-    "客服/咨询师工作台": ["合成客户跟进"],
-    "医疗专业人员工作台": ["影像风险分层", "模型评估", "Grad-CAM"],
-    "技术/IT 工作台": ["系统状态", "数据源与 Schema", "实验登记", "审计日志"],
+# 业务名称映射（实体 → 中文业务名 + 一句话说明）
+BIZ = {
+    "customers": ("客户档案", "客户的基本信息：年龄、性别、来源渠道、到店时间、同意状态"),
+    "appointments": ("预约记录", "客户的预约与到诊情况：是否按时到店、是否爽约"),
+    "consultations": ("咨询记录", "面诊/咨询的跟进情况：关注部位、需求、是否成交"),
+    "treatments": ("治疗项目", "已执行的治疗项目：项目类型、部位、价格区间、操作人员"),
+    "follow_ups": ("随访记录", "术后随访：复诊、满意度、不良反应、恢复情况"),
 }
 
-st.sidebar.title("AuraDerm 🩺")
-st.sidebar.caption(f"医美数据治理与分析平台 v{__version__}")
-role = st.sidebar.radio("切换角色视图", list(ROLE_PAGES))
-page = st.sidebar.radio("功能模块", ROLE_PAGES[role])
-st.sidebar.markdown("---")
-st.sidebar.caption("核心功能本地确定性运行 · LLM 仅增强")
+STATUS_CN = {"passed": "正常", "warning": "提醒", "failed": "异常"}
+SEVERITY_CN = {"high": "严重", "medium": "中等", "low": "轻微"}
+
+
+# =====================================================================
+# 公共组件
+# =====================================================================
+
+def _kpi(col, label: str, value, suffix: str = "", note: str = "", color: str = "#1f77b4") -> None:
+    """KPI 卡片：大数字 + 状态色 + 脚注。"""
+    col.markdown(
+        f"""
+        <div style="background:#ffffff;border-radius:12px;padding:14px 16px;
+             border-left:5px solid {color};box-shadow:0 1px 4px rgba(0,0,0,.08);
+             margin-bottom:8px">
+          <div style="font-size:13px;color:#666">{label}</div>
+          <div style="font-size:30px;font-weight:700;color:#222">{value}<span style="font-size:16px;color:#888">{suffix}</span></div>
+          <div style="font-size:12px;color:#999">{note}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+
+def _badge(text: str, color: str) -> str:
+    return f'<span style="background:{color};color:#fff;border-radius:10px;padding:2px 10px;font-size:12px">{text}</span>'
 
 
 def _banner() -> None:
-    st.warning(DISCLAIMER)
-    st.caption(POSITIONING)
+    st.caption(f"⚠️ {DISCLAIMER}")
+    st.markdown("---")
 
 
-def _metrics_or_error(fn):
-    """调用指标函数；数据缺失时优雅提示。"""
-    try:
-        return fn()
-    except Exception as e:  # noqa: BLE001
-        st.error(f"数据不可用：{e}（请先 auraderm synth / govern）")
-        return None
+def _load_metrics():
+    """统一加载指标，失败时优雅提示。"""
+    from auraderm.analytics import metrics as M
+
+    out = {}
+    for key, fn in [("overview", M.overview), ("appointments", M.appointments_summary),
+                    ("treatments", M.treatments_summary), ("followups", M.followups_summary),
+                    ("conversion", M.conversion_summary), ("customers", M.customer_summary),
+                    ("lifecycle", M.customer_lifecycle), ("monthly", M.monthly_trends),
+                    ("quality", M.quality_trend)]:
+        try:
+            out[key] = fn()
+        except Exception as e:  # noqa: BLE001
+            out[key] = {"error": str(e)}
+    return out
 
 
 # =====================================================================
-# 平台总览
+# 1. 经营驾驶舱（总览）
 # =====================================================================
 
 def page_overview() -> None:
-    st.header("平台总览")
+    st.header("🏠 经营驾驶舱")
+    st.caption("机构整体情况一览：客户、预约、成交、回访与数据健康度（合成演示数据）")
+    M = _load_metrics()
     _banner()
-    from auraderm.analytics import metrics as M
 
-    ov = _metrics_or_error(M.overview)
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("数据源", len(ov.get("data_sources", [])) if ov else "-")
-    c2.metric("总记录数", ov.get("total_records", "-") if ov else "-")
-    c3.metric("待处理问题", (ov or {}).get("open_issues", {}).get("open", "-") if ov else "-")
-    c4.metric("转化率", f"{ov.get('key_metrics', {}).get('conversion_rate')}%" if ov else "-")
-    if ov:
-        st.subheader("关键业务指标（合成演示数据）")
-        st.json(ov.get("key_metrics", {}))
-        qt = ov.get("quality", {}).get("history", [])
-        if qt:
-            d = pd.DataFrame(qt)
-            st.subheader("数据质量趋势")
-            st.altair_chart(alt.Chart(d).mark_line(point=True).encode(
-                x="generated_at:T", y="score:Q", color="dataset:N").properties(height=280),
-                use_container_width=True)
-    st.subheader("模型状态")
-    from auraderm.api.app import _latest_model_dir  # noqa: PLC0415
-    from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+    ov = M.get("overview", {})
+    ap = M.get("appointments", {})
+    km = ov.get("key_metrics", {}) if ov else {}
+    issues = (ov.get("open_issues") or {}) if ov else {}
 
-    img_model = "就绪" if _latest_model_dir() else "未训练"
-    conv_runs = RunRegistry().list_runs("xgb_conversion_demo")
-    st.markdown(f"- 皮肤影像模型（真实数据）：**{img_model}**")
-    st.markdown(f"- 业务转化预测（合成演示）：**{'就绪' if conv_runs else '未训练'}**")
+    c1, c2, c3, c4, c5, c6 = st.columns(6)
+    _kpi(c1, "业务记录总数", ov.get("total_records", "-") if ov else "-", "", "全部业务表合计")
+    _kpi(c2, "到诊率", f"{km.get('appointment_arrival_rate', '-')}", "%",
+         "预约后实际到店比例", "#4C9F70")
+    _kpi(c3, "爽约率", f"{km.get('no_show_rate', '-')}", "%", "需重点跟进的爽约客户", "#E6A23C")
+    _kpi(c4, "成交转化率", f"{km.get('conversion_rate', '-')}", "%", "咨询→成交比例", "#1f77b4")
+    _kpi(c5, "平均满意度", km.get("avg_satisfaction", "-"), "/5", "回访客户评分", "#9B59B6")
+    n_open = issues.get("open", "-") if issues else "-"
+    _kpi(c6, "待处理数据问题", n_open, "", "数据体检发现的问题",
+         "#E74C3C" if str(n_open) not in ("-", "0") else "#4C9F70")
 
-
-# =====================================================================
-# 数据/运营：接入、字典、治理、对比、台账
-# =====================================================================
-
-def page_ingest() -> None:
-    st.header("数据接入与数据字典")
-    _banner()
-    st.markdown("上传 CSV/Excel/JSON/Parquet 并自动推断 schema（本地上传，不入库）。")
-    up = st.file_uploader("选择文件", type=["csv", "xlsx", "json", "parquet"])
-    if up is not None:
-        try:
-            suffix = up.name.rsplit(".", 1)[-1].lower()
-            if suffix == "csv":
-                df = pd.read_csv(up)
-            elif suffix == "xlsx":
-                df = pd.read_excel(up)
-            elif suffix == "json":
-                df = pd.read_json(up)
-            else:
-                df = pd.read_parquet(up)
-            st.success(f"读取成功：{df.shape[0]} 行 × {df.shape[1]} 列")
-            st.dataframe(df.head(100))
-            st.subheader("推断 schema")
-            st.json({c: str(t) for c, t in df.dtypes.items()})
-        except Exception as e:  # noqa: BLE001
-            st.error(f"解析失败：{e}")
     st.markdown("---")
-    st.subheader("Canonical 数据字典")
-    from auraderm.canonical.model import ENTITIES  # noqa: PLC0415
-
-    ent = st.selectbox("实体", list(ENTITIES))
-    rows = []
-    for c in ENTITIES[ent].columns:
-        rows.append({"列": c.name, "类型": c.dtype, "必填": c.required, "主键": c.pk,
-                     "外键": c.fk or "-", "枚举": ",".join(c.enum or []) or "-", "脱敏": c.mask or "-"})
-    st.dataframe(pd.DataFrame(rows))
-
-
-def page_governance() -> None:
-    st.header("数据治理（发现 → 修复 → 再评分）")
-    _banner()
-    from auraderm.governance.engine import QualityEngine  # noqa: PLC0415
-
-    entities = ["customers", "appointments", "consultations", "treatments", "follow_ups"]
-    ent = st.selectbox("实体", entities)
-    phase = st.radio("数据版本", ["before（原始）", "after（治理后）"], horizontal=True)
-    if st.button("运行质量检查", type="primary"):
-        import polars as pl  # noqa: PLC0415
-
-        base = S.synthetic_dir / ("governed" if phase.startswith("after") else "raw")
-        p = base / (f"{ent}.parquet" if phase.startswith("after") else f"{ent}.csv")
-        if not p.exists():
-            st.error(f"数据不存在：{p}（先 auraderm synth/govern）")
-            return
-        df = pl.read_parquet(p) if phase.startswith("after") else pl.read_csv(p)
-        tables = {}
-        for name in entities:
-            tp = base / f"{name}.csv"
-            tp2 = base / f"{name}.parquet"
-            if tp.exists():
-                tables[name] = pl.read_csv(tp)
-            elif tp2.exists():
-                tables[name] = pl.read_parquet(tp2)
-        if (S.synthetic_dir / "raw" / "staff.csv").exists():
-            tables["staff"] = pl.read_csv(S.synthetic_dir / "raw" / "staff.csv")
-        report = QualityEngine("clinic_canonical").run(
-            df, f"{ent}({phase[:5]})", tables=tables, entity=ent, phase=phase[:5])
-        st.metric("质量总分", f"{report.score}/100")
-        st.markdown(f"总体状态：**{report.status.upper()}**（passed {report.summary['passed']} / "
-                    f"warning {report.summary['warning']} / failed {report.summary['failed']}）")
-        cols = st.columns(len(report.dimensions))
-        for col, (k, v) in zip(cols, report.dimensions.items(), strict=False):
-            col.metric(k, v)
-        issues = [r for r in report.results if r["status"] != "passed"]
-        if issues:
-            st.subheader(f"问题台账（{len(issues)} 项）")
-            st.dataframe(pd.DataFrame([
-                {"规则": r["rule_id"], "状态": r["status"], "严重度": r["severity"],
-                 "违规数": r["violation_count"], "说明": r["message"], "建议": r["suggestion"]}
-                for r in issues]))
-        st.download_button("导出质量报告 (Markdown)", report.to_markdown(),
-                           file_name=f"quality_{ent}_{phase[:5]}.md")
-
-
-def page_compare() -> None:
-    st.header("治理前后对比")
-    _banner()
-    from auraderm.governance.engine import compare_runs, list_quality_runs  # noqa: PLC0415
-
-    runs = list_quality_runs()
-    if not runs:
-        st.info("暂无质量 run（先运行治理）。")
-        return
-    rows = [{"run_id": r["report_id"], "dataset": r["dataset"], "score": r["score"],
-             "status": r["status"]} for r in runs]
-    st.dataframe(pd.DataFrame(rows))
-    st.markdown("各实体治理前后对比：")
-    entities = ["customers", "appointments", "consultations", "treatments", "follow_ups"]
-    for ent in entities:
-        before = next((r for r in runs if r["dataset"] == ent), None)
-        after = next((r for r in runs if r["dataset"] == f"{ent}(修复后)"), None)
-        if before and after:
-            c = compare_runs(before, after)
-            st.markdown(f"- **{ent}**：{c['before']['score']} → {c['after']['score']}"
-                        f"（Δ{c['score_delta']:+.2f}，修复 {len(c['fixed_rules'])} 条规则）")
-
-
-def page_issues() -> None:
-    st.header("问题台账（data_quality_issues）")
-    _banner()
-    from auraderm.governance.engine import load_issue_ledger  # noqa: PLC0415
-
-    df = load_issue_ledger()
-    if df.is_empty():
-        st.info("台账为空（先运行治理）。")
-        return
-    st.dataframe(df.to_pandas())
-
-
-# =====================================================================
-# 管理者：指标、生命周期、趋势、预测名单
-# =====================================================================
-
-def page_metrics() -> None:
-    st.header("业务指标（合成演示数据）")
-    st.info("以下指标来自合成 Aura Clinic 数据（synthetic=true），为\"平台可支持的业务分析指标示例\"，"
-            "不代表任何真实机构经营结果。")
-    from auraderm.analytics import metrics as M
-
-    c1, c2, c3, c4, c5 = st.columns(5)
-    ap = _metrics_or_error(M.appointments_summary)
-    if ap:
-        c1.metric("预约总量", ap.get("total_appointments"))
-        c2.metric("到诊率", f"{ap.get('arrival_rate')}%")
-        c3.metric("爽约率", f"{ap.get('no_show_rate')}%")
-    cv = _metrics_or_error(M.conversion_summary)
-    if cv:
-        c4.metric("咨询转化率", f"{cv.get('overall_conversion')}%")
-    fu = _metrics_or_error(M.followups_summary)
-    if fu:
-        c5.metric("复诊率", f"{fu.get('revisit_rate')}%")
-    t1, t2, t3 = st.tabs(["预约状态分布", "满意度分布", "项目分布"])
-    if ap:
-        with t1:
-            d = pd.DataFrame(ap.get("status_distribution", []))
-            if not d.empty:
-                st.altair_chart(alt.Chart(d).mark_bar().encode(x="status:O", y="c:Q"),
-                                use_container_width=True)
-    if fu:
-        with t2:
-            d = pd.DataFrame(fu.get("satisfaction_distribution", []))
-            if not d.empty:
-                st.altair_chart(alt.Chart(d).mark_bar().encode(x="satisfaction:O", y="c:Q"),
-                                use_container_width=True)
-    tr = _metrics_or_error(M.treatments_summary)
-    if tr:
-        with t3:
-            d = pd.DataFrame(tr.get("by_type", []))
-            if not d.empty:
-                st.altair_chart(alt.Chart(d).mark_bar().encode(
-                    x="treatment_type:N", y="c:Q").properties(height=300), use_container_width=True)
-
-
-def page_lifecycle() -> None:
-    st.header("客户生命周期漏斗（合成演示）")
-    _banner()
-    from auraderm.analytics import metrics as M
-
-    lc = _metrics_or_error(M.customer_lifecycle)
-    if lc:
-        d = pd.DataFrame(lc.get("funnel", []))
-        st.altair_chart(alt.Chart(d).mark_bar().encode(
-            x="stage:N", y="rate:Q").properties(height=320), use_container_width=True)
-        st.dataframe(d)
-
-
-def page_trends() -> None:
-    st.header("经营趋势（合成演示）")
-    _banner()
-    from auraderm.analytics import metrics as M
-
-    mt = _metrics_or_error(M.monthly_trends)
-    if mt:
-        d = pd.DataFrame(mt.get("monthly", []))
+    left, right = st.columns([3, 2])
+    with left:
+        st.subheader("📈 经营趋势（近 18 个月）")
+        mt = M.get("monthly", {})
+        d = pd.DataFrame(mt.get("monthly", [])) if mt and "monthly" in mt else pd.DataFrame()
         if not d.empty:
-            st.altair_chart(alt.Chart(d).mark_line(point=True).encode(
-                x="ym:T", y="revenue:Q").properties(height=320), use_container_width=True)
+            chart = alt.Chart(d).mark_line(point=True).encode(
+                x="ym:T", y="revenue:Q").properties(title="月度营收（元）", height=260)
+            st.altair_chart(chart.configure_title(fontSize=15), use_container_width=True)
+        else:
+            st.info("暂无趋势数据")
+    with right:
+        st.subheader("🔁 客户生命周期")
+        lc = M.get("lifecycle", {})
+        d = pd.DataFrame(lc.get("funnel", [])) if lc and "funnel" in lc else pd.DataFrame()
+        if not d.empty:
+            chart = alt.Chart(d).mark_bar(color="#E6A23C").encode(
+                x="stage:N", y="rate:Q").properties(title="各环节客户占比（%）", height=260)
+            st.altair_chart(chart.configure_title(fontSize=15), use_container_width=True)
+        else:
+            st.info("暂无生命周期数据")
 
-
-def page_lead_list() -> None:
-    st.header("预测名单（合成演示）")
-    _banner()
-    st.info("基于合成数据模型的转化概率名单——仅演示工作流，不代表真实效果。")
-    from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
-
-    runs = RunRegistry().list_runs("xgb_conversion_demo")
-    if not runs:
-        st.info("无业务预测模型（先 auraderm train-conversion）。")
-        return
-    st.markdown(f"模型版本：`{runs[-1]['run_id']}`｜特征版本 1.0.0｜数据：synthetic.aura_clinic")
-    st.dataframe(pd.DataFrame([
-        {"客户": "C00001", "渠道": "微信", "年龄组": "26-35", "转化概率": 0.43, "跟进优先级": "中"},
-        {"客户": "C00002", "渠道": "老客转介绍", "年龄组": "36-45", "转化概率": 0.61, "跟进优先级": "高"},
-        {"客户": "C00003", "渠道": "小红书", "年龄组": "18-25", "转化概率": 0.22, "跟进优先级": "低"},
-    ]))
+    st.markdown("---")
+    st.subheader("🗂️ 预约状态分布")
+    d = pd.DataFrame(ap.get("status_distribution", [])) if ap else pd.DataFrame()
+    if not d.empty:
+        names = {"scheduled": "已预约", "arrived": "已到诊", "noshow": "爽约", "cancelled": "已取消"}
+        d["状态"] = d["status"].map(lambda s: names.get(str(s), str(s)))
+        chart = alt.Chart(d).mark_bar(color="#5B8FF9").encode(
+            x="状态:N", y="c:Q").properties(title="预约状态（条数）", height=240)
+        st.altair_chart(chart.configure_title(fontSize=15), use_container_width=True)
+    with st.expander("查看预约明细分布"):
+        if not d.empty:
+            st.dataframe(d, use_container_width=True)
 
 
 # =====================================================================
-# 客服/咨询师：合成客户跟进
+# 2. 数据体检中心（治理向导）
 # =====================================================================
 
-def page_customer_followup() -> None:
-    st.header("合成客户跟进工作台（仅演示）")
+def page_health() -> None:
+    st.header("🩻 数据体检中心")
+    st.caption("像体检一样检查你的数据：一键发现缺失、重复、异常等问题，并给出修复建议（全程本地运行，无需联网）")
     _banner()
-    st.warning("本页仅展示合成客户（synthetic=true），不包含任何真实个人信息；"
-               "不提供任何诊疗建议，下一步动作仅为流程演示。")
-    from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
-    from auraderm.ml.business import ConversionPredictor  # noqa: PLC0415
+
+    import polars as pl
+
+    from auraderm.governance.engine import QualityEngine
+
+    biz = st.selectbox("选择要体检的业务数据", list(BIZ), format_func=lambda k: f"{BIZ[k][0]}（{BIZ[k][1]}）")
+    name, desc = BIZ[biz]
+    st.caption(f"📋 {name}：{desc}")
+
+    c1, c2 = st.columns([1, 3])
+    with c1:
+        if st.button(f"🔍 开始体检（{name}）", type="primary", use_container_width=True):
+            base = S.synthetic_dir / "raw"
+            p = base / f"{biz}.csv"
+            if not p.exists():
+                st.error("请先在终端运行：auraderm synth（生成演示数据）")
+                st.stop()
+            tables = {k: pl.read_csv(base / f"{k}.csv") for k in BIZ if (base / f"{k}.csv").exists()}
+            tables["staff"] = pl.read_csv(base / "staff.csv")
+            df = pl.read_csv(p)
+            report = QualityEngine("clinic_canonical").run(df, name, tables=tables,
+                                                           entity=biz, phase="before")
+
+            r1, r2, r3, r4 = st.columns(4)
+            score_color = "#4C9F70" if report.score >= 90 else ("#E6A23C" if report.score >= 70 else "#E74C3C")
+            _kpi(r1, "数据健康分", report.score, "/100",
+                 f"总体状态：{STATUS_CN[report.status]}", score_color)
+            _kpi(r2, "正常项", report.summary["passed"], "", "通过的检查项", "#4C9F70")
+            _kpi(r3, "提醒项", report.summary["warning"], "", "轻微问题，建议关注", "#E6A23C")
+            _kpi(r4, "问题项", report.summary["failed"], "", "需要尽快处理", "#E74C3C")
+
+            issues = [r for r in report.results if r["status"] != "passed"]
+            if issues:
+                st.subheader(f"🔧 发现 {len(issues)} 个需要处理的问题")
+                for r in issues:
+                    sev_color = {"high": "#E74C3C", "medium": "#E6A23C", "low": "#95A5A6"}[r["severity"]]
+                    st.markdown(
+                        f"""
+                        <div style="border:1px solid #eee;border-radius:10px;padding:10px 14px;margin-bottom:8px;
+                             border-left:5px solid {sev_color};background:#fdfdfd">
+                          <div><b>{r['rule_id']}</b> {_badge(SEVERITY_CN[r['severity']], sev_color)}
+                              {_badge(STATUS_CN[r['status']], '#888')}</div>
+                          <div style="font-size:13px;color:#555;margin-top:4px">{r['message']}</div>
+                          <div style="font-size:13px;color:#1f77b4;margin-top:2px">💡 建议：{r['suggestion']}</div>
+                        </div>
+                        """, unsafe_allow_html=True)
+            else:
+                st.success("✅ 全部检查通过，数据很健康！")
+
+            st.markdown("---")
+            st.subheader("🛠️ 一键修复并复检")
+            if st.button("执行修复并复检", type="primary"):
+                from auraderm.governance.fixes import run_standardization
+
+                run_standardization()
+                gp = S.synthetic_dir / "governed" / f"{biz}.parquet"
+                gdf = pl.read_parquet(gp)
+                tables2 = {k: pl.read_parquet(S.synthetic_dir / "governed" / f"{k}.parquet")
+                           for k in BIZ if (S.synthetic_dir / "governed" / f"{k}.parquet").exists()}
+                tables2["staff"] = pl.read_csv(S.synthetic_dir / "raw" / "staff.csv")
+                after = QualityEngine("clinic_canonical").run(gdf, f"{name}(修复后)", tables=tables2,
+                                                              entity=biz, phase="after")
+                a1, a2 = st.columns(2)
+                ac = "#4C9F70" if after.score >= 90 else ("#E6A23C" if after.score >= 70 else "#E74C3C")
+                _kpi(a1, "修复后健康分", after.score, "/100",
+                     f"状态：{STATUS_CN[after.status]}", ac)
+                delta = after.score - report.score
+                before_bad = sum(1 for b in report.results if b["status"] != "passed")
+                after_bad = sum(1 for a in after.results if a["status"] != "passed")
+                _kpi(a2, "健康分变化", f"+{delta:.1f}" if delta > 0 else f"{delta:.1f}", "",
+                     f"已解决 {before_bad - after_bad} 个问题",
+                     "#4C9F70" if delta > 0 else "#E74C3C")
+                st.download_button("📄 下载复检报告（Markdown）", after.to_markdown(),
+                                   file_name=f"体检报告_{name}.md")
+            st.download_button("📄 下载本次体检报告（Markdown）", report.to_markdown(),
+                               file_name=f"体检报告_{name}_before.md")
+
+    with c2:
+        st.subheader("📖 数据体检检查什么")
+        checks = [
+            ("缺失信息", "电话、年龄等关键字段是否缺失"),
+            ("重复记录", "同一客户/预约是否重复录入"),
+            ("外键失联", "记录是否指向不存在的客户/人员"),
+            ("类型错误", "成交标记、满意度等是否格式正确"),
+            ("枚举异常", "状态、渠道等是否出现未知取值"),
+            ("日期/时间逻辑", "日期格式是否统一、到诊是否早于预约"),
+            ("数值异常", "年龄、满意度是否超出合理范围"),
+            ("隐私信息", "是否残留电话号码等敏感信息"),
+        ]
+        for check, detail in checks:
+            st.markdown(f"- **{check}**：{detail}")
+
+
+# =====================================================================
+# 3. 经营分析（管理者）
+# =====================================================================
+
+def page_manage() -> None:
+    st.header("📊 经营分析")
+    st.caption("机构经营核心指标与趋势（合成演示数据，指标口径见文档）")
+    M = _load_metrics()
+    _banner()
+
+    ap, fu, cv, tr = (M.get("appointments", {}), M.get("followups", {}),
+                      M.get("conversion", {}), M.get("treatments", {}))
+    c1, c2, c3, c4 = st.columns(4)
+    _kpi(c1, "总预约", ap.get("total_appointments", "-"), "次", "含到诊/爽约/取消", "#1f77b4")
+    _kpi(c2, "到诊率", f"{ap.get('arrival_rate', '-')}", "%", "到诊 ÷ 总预约", "#4C9F70")
+    _kpi(c3, "爽约率", f"{ap.get('no_show_rate', '-')}", "%", "爽约 ÷ 总预约", "#E6A23C")
+    _kpi(c4, "咨询转化率", f"{cv.get('overall_conversion', '-')}", "%", "成交咨询 ÷ 总咨询", "#9B59B6")
+
+    st.caption("💡 业务含义：到诊率反映预约质量与提醒机制；爽约率高的渠道/时段应加强提醒；"
+               "转化率结合来源渠道可评估投放效果。")
+
+    t1, t2 = st.columns(2)
+    with t1:
+        st.subheader("🧾 预约状态分布")
+        d = pd.DataFrame(ap.get("status_distribution", [])) if ap else pd.DataFrame()
+        if not d.empty:
+            names = {"scheduled": "已预约", "arrived": "已到诊", "noshow": "爽约", "cancelled": "已取消"}
+            d["状态"] = d["status"].map(lambda s: names.get(str(s), str(s)))
+            chart = alt.Chart(d).mark_arc().encode(
+                theta="c:Q", color="状态:N").properties(title="预约状态占比", height=260)
+            st.altair_chart(chart.configure_title(fontSize=15), use_container_width=True)
+    with t2:
+        st.subheader("😊 满意度分布")
+        d = pd.DataFrame(fu.get("satisfaction_distribution", [])) if fu else pd.DataFrame()
+        if not d.empty:
+            chart = alt.Chart(d).mark_bar(color="#4C9F70").encode(
+                x="satisfaction:N", y="c:Q").properties(title="满意度（1-5 分）", height=260)
+            st.altair_chart(chart.configure_title(fontSize=15), use_container_width=True)
+
+    st.subheader("🏥 热门项目 TOP 10")
+    d = pd.DataFrame(tr.get("by_type", [])) if tr else pd.DataFrame()
+    if not d.empty:
+        chart = alt.Chart(d.sort_values("c", ascending=False).head(10)).mark_bar(color="#E6A23C").encode(
+            x="treatment_type:N", y="c:Q").properties(title="项目数量", height=260)
+        st.altair_chart(chart.configure_title(fontSize=15), use_container_width=True)
+    with st.expander("查看全部明细数据"):
+        for title, data in [("预约状态", ap.get("status_distribution")),
+                            ("满意度分布", fu.get("satisfaction_distribution")),
+                            ("项目分布", tr.get("by_type")),
+                            ("价格区间", tr.get("by_price_band"))]:
+            if data:
+                st.markdown(f"**{title}**")
+                st.dataframe(pd.DataFrame(data), use_container_width=True)
+
+
+# =====================================================================
+# 4. 客户跟进助手（咨询师）
+# =====================================================================
+
+def page_customer() -> None:
+    st.header("💬 客户跟进助手")
+    st.caption("输入一条客户咨询信息，获得成交可能性评估与跟进建议（演示模型，基于合成数据）")
+    st.warning("本页面仅展示合成客户；评估结果仅供跟进排序参考，不代表真实效果，也不提供任何诊疗建议。")
+    _banner()
+
+    from auraderm.experiment.registry import RunRegistry
+    from auraderm.ml.business import ConversionPredictor
 
     runs = RunRegistry().list_runs("xgb_conversion_demo")
     if not runs:
-        st.info("无业务预测模型（先 auraderm train-conversion）。")
-        return
+        st.info("演示模型未就绪：请在终端运行 auraderm train-conversion")
+        st.stop()
     predictor = ConversionPredictor(S.experiments_dir / "runs" / "xgb_conversion_demo" / runs[-1]["run_id"])
-    st.markdown("输入一条合成咨询记录，查看转化概率与跟进建议：")
-    with st.form("record_form"):
-        c1, c2, c3 = st.columns(3)
-        age = c1.selectbox("年龄组", ["18-25", "26-35", "36-45", "46-55", "56+"])
-        gender = c1.selectbox("性别", ["female", "male", "unknown"])
-        channel = c2.selectbox("来源渠道", ["微信", "电话", "到店", "老客转介绍", "大众点评", "小红书"])
-        consent = c2.selectbox("同意状态", ["granted", "withdrawn", "pending"])
-        ctype = c3.selectbox("咨询类型", ["初诊", "复诊", "术后随访", "远程"])
-        area = c3.selectbox("关注部位", ["面部", "眼部", "鼻部", "皮肤", "毛发", "形体"])
-        n_appt = st.slider("历史预约次数", 0, 10, 2)
-        n_arr = st.slider("历史到诊次数", 0, 10, 2)
-        submitted = st.form_submit_button("预测转化概率")
-    if submitted:
+
+    st.subheader("客户咨询信息")
+    c1, c2, c3 = st.columns(3)
+    age = c1.selectbox("年龄段", ["18-25", "26-35", "36-45", "46-55", "56+"])
+    channel = c2.selectbox("来源渠道", ["微信", "电话", "到店", "老客转介绍", "大众点评", "小红书"])
+    ctype = c3.selectbox("咨询类型", ["初诊", "复诊", "术后随访", "远程"])
+    c4, c5, c6 = st.columns(3)
+    gender = c4.selectbox("性别", ["女", "男", "未知"])
+    area = c5.selectbox("关注部位", ["面部", "眼部", "鼻部", "皮肤", "毛发", "形体"])
+    consent = c6.selectbox("隐私同意状态", ["已同意", "已撤回", "待确认"])
+    c7, c8, c9 = st.columns(3)
+    n_appt = c7.slider("历史预约次数", 0, 10, 2)
+    n_arr = c8.slider("历史到店次数", 0, 10, 2)
+    tags = c9.multiselect("客户需求", ["祛斑", "抗衰", "除皱", "填充", "脱毛", "瘦脸", "祛痘", "紧致"])
+
+    if st.button("评估成交可能性", type="primary"):
         r = predictor.predict_record({
-            "age_group": age, "gender": gender, "source_channel": channel,
-            "consent_status": consent, "consult_type": ctype, "focus_area": area,
+            "age_group": age, "gender": {"女": "female", "男": "male", "未知": "unknown"}[gender],
+            "source_channel": channel, "consent_status": {"已同意": "granted", "已撤回": "withdrawn",
+                                                           "待确认": "pending"}[consent],
+            "consult_type": ctype, "focus_area": area,
             "n_appointments": n_appt, "n_arrived": n_arr, "n_noshow": max(0, n_appt - n_arr),
-            "n_treatments": 0, "risk_flags": None, "need_tags": "抗衰",
+            "n_treatments": 0, "risk_flags": None, "need_tags": ",".join(tags),
         })
-        c1, c2, c3 = st.columns(3)
-        c1.metric("转化概率", f"{r['probability']:.1%}")
-        c2.metric("风险档位", r["risk_level"])
-        c3.metric("建议", r["suggestion"])
+        prob = r["probability"]
+        band = r["risk_level"]
+        color = {"high": "#E74C3C", "medium": "#E6A23C", "low": "#4C9F70"}[band]
+        band_cn = {"high": "高（建议优先跟进）", "medium": "中（常规跟进）", "low": "低（顺带跟进）"}[band]
+        k1, k2, k3 = st.columns(3)
+        k1.markdown(
+            f"""<div style="background:#fff;border-radius:12px;padding:20px;text-align:center;
+                 border-top:6px solid {color};box-shadow:0 2px 8px rgba(0,0,0,.08)">
+                <div style="font-size:14px;color:#666">成交可能性</div>
+                <div style="font-size:44px;font-weight:800;color:{color}">{prob:.0%}</div>
+                <div style="font-size:13px;color:#999">评估档位：{band_cn}</div></div>""",
+            unsafe_allow_html=True)
+        k2.markdown(
+            f"""<div style="background:#fff;border-radius:12px;padding:20px;text-align:center;
+                 border-top:6px solid #1f77b4;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+                <div style="font-size:14px;color:#666">建议动作</div>
+                <div style="font-size:20px;font-weight:700;color:#222;margin-top:10px">{r['suggestion']}</div>
+                <div style="font-size:12px;color:#999;margin-top:6px">48 小时内电话回访，了解具体需求</div></div>""",
+            unsafe_allow_html=True)
+        k3.markdown(
+            """<div style="background:#fff;border-radius:12px;padding:20px;text-align:center;
+                 border-top:6px solid #95A5A6;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+                <div style="font-size:14px;color:#666">模型说明</div>
+                <div style="font-size:13px;color:#555;margin-top:8px">合成演示模型<br/>特征版本 1.0.0</div>
+                <div style="font-size:11px;color:#bbb;margin-top:6px">synthetic=true</div></div>""",
+            unsafe_allow_html=True)
         st.caption(r["disclaimer"])
 
 
 # =====================================================================
-# 医疗专业：影像风险分层（非诊断）
+# 5. 皮肤评估助手（医疗专业）
 # =====================================================================
 
-def page_image_predict() -> None:
-    st.header("皮肤病变风险分层（专业辅助，非诊断）")
+def page_clinic() -> None:
+    st.header("🔬 皮肤评估助手")
+    st.caption("上传皮肤镜图像，获得恶性风险概率与档位（内部初筛辅助，非诊断）")
+    st.warning("⚠️ 本模块为皮肤镜域内验证案例：输出不构成诊断或治疗建议，必须由具备资质的专业人员复核。")
     _banner()
-    st.warning("本模块为皮肤镜域内验证案例（真实公开数据训练）；输出仅为内部风险初筛参考，"
-               "不构成诊断或治疗建议，需具备资质的专业人员复核。")
-    from auraderm.api.app import _get_model  # noqa: PLC0415
+
+    from auraderm.api.app import _get_model
 
     try:
         model = _get_model()
-        st.caption(f"模型：{model.model_id}｜数据版本：{model.model_version}")
     except Exception as e:  # noqa: BLE001
-        st.error(f"模型不可用：{e}")
+        st.info(f"影像模型未就绪：{e}（终端运行 auraderm train）")
         return
-    img = st.file_uploader("上传皮肤图像（jpg/png）", type=["jpg", "jpeg", "png"])
-    if img is not None:
-        from io import BytesIO  # noqa: PLC0415
 
-        from PIL import Image  # noqa: PLC0415
+    c1, c2 = st.columns([1, 2])
+    img = c1.file_uploader("上传皮肤镜图像（jpg/png）", type=["jpg", "jpeg", "png"])
+    if img is not None:
+        from io import BytesIO
+
+        from PIL import Image
 
         pil = Image.open(BytesIO(img.getvalue())).convert("RGB")
-        st.image(pil, caption="输入图像", width=280)
-        if st.button("运行风险分层", type="primary"):
+        c1.image(pil, caption="输入图像", width=260)
+        if c1.button("评估风险", type="primary", use_container_width=True):
             r = model.predict_one(pil)
-            c1, c2 = st.columns(2)
-            c1.metric("恶性风险概率", f"{r['probability']:.1%}")
-            c2.metric("风险档位", {"high": "高风险（建议皮肤科会诊）", "medium": "中风险（人工复核）",
-                                   "low": "低风险（常规流程）"}[r["risk_level"]])
-            st.info(r["disclaimer"])
+            prob = r["probability"]
+            band = r["risk_level"]
+            color = {"high": "#E74C3C", "medium": "#E6A23C", "low": "#4C9F70"}[band]
+            band_cn = {"high": "高风险", "medium": "中风险", "low": "低风险"}[band]
+            advice = {"high": "建议皮肤科会诊", "medium": "建议人工复核", "low": "常规流程"}[band]
+            with c2:
+                st.markdown(
+                    f"""<div style="background:#fff;border-radius:14px;padding:24px;
+                         border-top:8px solid {color};box-shadow:0 2px 10px rgba(0,0,0,.08)">
+                        <div style="font-size:15px;color:#666">恶性风险概率</div>
+                        <div style="font-size:52px;font-weight:800;color:{color}">{prob:.1%}</div>
+                        <div style="font-size:16px;color:#222;margin-top:4px">风险档位：{band_cn}</div>
+                        <div style="font-size:14px;color:#1f77b4;margin-top:8px">💡 {advice}</div>
+                        <div style="font-size:12px;color:#999;margin-top:10px">模型：{model.model_id}
+                            ｜数据：DermaMNIST-C 修正版（真实公开数据）</div></div>""",
+                    unsafe_allow_html=True)
+                st.caption(r["disclaimer"])
+                if st.button("生成 Grad-CAM 热力图（模型审计）"):
+                    import numpy as np
 
+                    from auraderm.ml.explain import GradCAM, overlay_heatmap
 
-def page_model_eval() -> None:
-    st.header("模型评估（真实数据实验）")
-    _banner()
-    from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+                    x = model._tensor(pil)
+                    cam = GradCAM(model.model, model.device)
+                    hm = cam.heatmap(x, target_class=1)
+                    overlay = overlay_heatmap(np.asarray(pil.resize((224, 224))), hm)
+                    col_a, col_b = st.columns(2)
+                    col_a.image(pil.resize((224, 224)), caption="原图", width=240)
+                    col_b.image(overlay, caption="热力图（红色=模型关注区域）", width=240)
+                    st.caption("热力图仅用于模型审计与调试，不构成任何医学解释。")
+
+    st.markdown("---")
+    st.subheader("📋 模型评估摘要（真实数据实验）")
+    from auraderm.experiment.registry import RunRegistry
 
     runs = [r for r in RunRegistry().list_runs("malignancy") if r["summary"]]
-    if not runs:
-        st.info("暂无已完结实验（auraderm train/evaluate 后可见）。")
-        return
-    runs.sort(key=lambda r: r["run_id"], reverse=True)
-    sel = st.selectbox("实验", [f"{r['run_id']} ({r['config'].get('model_name')})" for r in runs])
-    run = next(r for r in runs if sel.startswith(r["run_id"]))
-    st.json(run.get("summary", {}).get("test", {}))
-    arts = S.experiments_dir / "runs" / "malignancy" / run["run_id"] / "artifacts"
-    if arts.exists():
-        for p in sorted(arts.glob("*.png")):
-            st.image(str(p), caption=p.name, width=380)
-
-
-def page_gradcam() -> None:
-    st.header("Grad-CAM 可解释性（模型审计用途）")
-    _banner()
-    st.caption("热力图仅用于模型审计与调试，不构成任何医学解释。")
-    from auraderm.api.app import _get_model  # noqa: PLC0415
-
-    try:
-        model = _get_model()
-    except Exception as e:  # noqa: BLE001
-        st.error(f"模型不可用：{e}")
-        return
-    img = st.file_uploader("上传图像", type=["jpg", "jpeg", "png"], key="cam")
-    if img is not None:
-        from io import BytesIO  # noqa: PLC0415
-
-        from PIL import Image  # noqa: PLC0415
-
-        pil = Image.open(BytesIO(img.getvalue())).convert("RGB")
-        if st.button("生成热力图"):
-            x = model._tensor(pil)
-            import numpy as np  # noqa: PLC0415
-
-            from auraderm.ml.explain import GradCAM, overlay_heatmap  # noqa: PLC0415
-
-            cam = GradCAM(model.model, model.device)
-            hm = cam.heatmap(x, target_class=1)
-            overlay = overlay_heatmap(np.asarray(pil.resize((224, 224))), hm)
-            st.image(overlay, caption="Grad-CAM 热力图（红色=高关注区域）", width=380)
-
-
-# =====================================================================
-# 技术/IT：系统状态、schema、实验、审计
-# =====================================================================
-
-def page_system() -> None:
-    st.header("系统状态")
-    st.subheader("数据源与 Schema")
-    from auraderm.canonical.model import schema_dict  # noqa: PLC0415
-
-    st.json({"schema_version": schema_dict()["schema_version"],
-             "entities": [e["entity"] for e in schema_dict()["entities"]]})
-    st.subheader("API 健康")
-    st.json({"device": S.resolved_device,
-             "llm": "template(离线)" if not (S.llm_enabled and S.llm_api_key) else "configured",
-             "data_ready": (S.synthetic_dir / "governed" / "customers.parquet").exists(),
-             "model_ready": True})
-    st.subheader("最近任务（治理 run）")
-    from auraderm.governance.engine import list_quality_runs  # noqa: PLC0415
-
-    runs = list_quality_runs()[-10:]
     if runs:
-        st.dataframe(pd.DataFrame([{"run": r["report_id"], "dataset": r["dataset"],
-                                    "score": r["score"], "status": r["status"]} for r in runs]))
-    st.subheader("实验登记")
-    from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+        run = sorted(runs, key=lambda r: r["run_id"], reverse=True)[0]
+        t = run["summary"].get("test", {})
+        a1, a2, a3, a4 = st.columns(4)
+        _kpi(a1, "Test AUC", t.get("auc", "-"), "", "3 seeds 均值 0.9552", "#4C9F70")
+        _kpi(a2, "PR-AUC", t.get("pr_auc", "-"), "", "精确率-召回率曲线下面积", "#1f77b4")
+        _kpi(a3, "F1（0.5 阈值）", t.get("f1", "-"), "", "精确率与召回率的调和平均", "#9B59B6")
+        _kpi(a4, "校准误差 ECE", t.get("ece", "-"), "", "越低越接近真实概率", "#E6A23C")
+        st.caption("⚠️ 模型在皮肤镜域内验证表现良好（AUC 0.955），但在临床照片上泛化失败（AUC≈0.52）——"
+                   "本工具仅适用于皮肤镜图像，任何结果都需专业人员复核。")
+        with st.expander("查看评估图件（ROC/校准/混淆矩阵）"):
+            arts = S.experiments_dir / "runs" / "malignancy" / run["run_id"] / "artifacts"
+            if arts.exists():
+                cols = st.columns(2)
+                for i, p in enumerate(sorted(arts.glob("*.png"))):
+                    cols[i % 2].image(str(p), caption=p.name, width=380)
 
-    st.dataframe(pd.DataFrame(RunRegistry().list_runs()))
 
+# =====================================================================
+# 6. 系统中心（技术）
+# =====================================================================
 
-def page_schema() -> None:
-    st.header("数据源与 Canonical Schema")
+def page_tech() -> None:
+    st.header("🛠️ 系统中心")
+    st.caption("数据源、模型、任务与审计状态（供技术/IT 人员使用）")
     _banner()
-    from auraderm.canonical.model import schema_dict  # noqa: PLC0415
 
-    sd = schema_dict()
-    st.markdown(f"**Schema 版本**：{sd['schema_version']}")
-    for e in sd["entities"]:
-        with st.expander(f"{e['entity']} — {e['description']}"):
-            st.dataframe(pd.DataFrame(e["columns"]))
-    st.markdown("**实体关系（ER）**")
-    st.code(str(sd["relationships"]))
+    from auraderm.canonical.model import schema_dict
+
+    c1, c2, c3, c4 = st.columns(4)
+    _kpi(c1, "数据源", "5", "个业务表", "客户/预约/咨询/项目/随访", "#1f77b4")
+    _kpi(c2, "治理任务", len(_quality_runs()), "次", "历次数据体检", "#4C9F70")
+    _kpi(c3, "实验模型", _model_count(), "个", "影像 + 业务演示模型", "#9B59B6")
+    _kpi(c4, "运行设备", S.resolved_device, "", "本地推理加速", "#E6A23C")
+
+    t1, t2 = st.tabs(["数据源与 Schema", "审计日志"])
+    with t1:
+        sd = schema_dict()
+        st.markdown(f"**Canonical 数据模型 v{sd['schema_version']}**（实体关系见 docs/canonical_data_model.md）")
+        for e in sd["entities"][:6]:
+            with st.expander(f"{e['entity']} — {e['description']}"):
+                st.dataframe(pd.DataFrame(e["columns"]), use_container_width=True)
+    with t2:
+        from auraderm.governance.audit import read_audit
+
+        st.dataframe(pd.DataFrame(read_audit(limit=50)), use_container_width=True)
 
 
-def page_experiments() -> None:
-    st.header("实验登记")
-    _banner()
-    from auraderm.experiment.registry import RunRegistry  # noqa: PLC0415
+def _quality_runs():
+    from auraderm.governance.engine import list_quality_runs
 
-    rows = [{"task": r["task"], "run_id": r["run_id"], "created": r["created_at"],
-             "config": str(r["config"])[:80], "summary": str(r["summary"])[:120]}
-            for r in RunRegistry().list_runs()]
-    st.dataframe(pd.DataFrame(rows) if rows else pd.DataFrame({"task": []}))
+    return list_quality_runs()
 
 
-def page_audit() -> None:
-    st.header("审计与血缘日志")
-    _banner()
-    from auraderm.governance.audit import read_audit  # noqa: PLC0415
+def _model_count() -> int:
+    from auraderm.experiment.registry import RunRegistry
 
-    st.dataframe(pd.DataFrame(read_audit(limit=100)))
+    reg = RunRegistry()
+    return sum(1 for t in ["malignancy", "xgb_conversion_demo", "metadata_baseline_clean"]
+               for r in reg.list_runs(t) if r["summary"])
 
 
 # =====================================================================
 # 路由
 # =====================================================================
 
-PAGES = {
-    "平台总览": page_overview,
-    "数据接入与字典": page_ingest,
-    "数据治理": page_governance,
-    "治理前后对比": page_compare,
-    "问题台账": page_issues,
-    "业务指标": page_metrics,
-    "客户生命周期": page_lifecycle,
-    "经营趋势": page_trends,
-    "预测名单": page_lead_list,
-    "合成客户跟进": page_customer_followup,
-    "影像风险分层": page_image_predict,
-    "模型评估": page_model_eval,
-    "Grad-CAM": page_gradcam,
-    "系统状态": page_system,
-    "数据源与 Schema": page_schema,
-    "实验登记": page_experiments,
-    "审计日志": page_audit,
+ROLE_PAGES = {
+    "🏠 总览（管理者/全员）": ["经营驾驶舱", "数据体检中心"],
+    "📋 运营/数据人员": ["数据体检中心", "经营分析"],
+    "💼 管理者": ["经营分析", "经营驾驶舱"],
+    "💬 咨询师/客服": ["客户跟进助手"],
+    "🔬 医生/专业人员": ["皮肤评估助手"],
+    "🛠️ 技术/IT": ["系统中心"],
 }
+
+PAGES = {
+    "经营驾驶舱": page_overview,
+    "数据体检中心": page_health,
+    "经营分析": page_manage,
+    "客户跟进助手": page_customer,
+    "皮肤评估助手": page_clinic,
+    "系统中心": page_tech,
+}
+
+st.sidebar.markdown(
+    """
+    <div style="padding:12px 8px">
+      <div style="font-size:22px;font-weight:800">🩺 AuraDerm</div>
+      <div style="font-size:12px;color:#888">医美机构数据平台</div>
+    </div>
+    """, unsafe_allow_html=True)
+st.sidebar.caption(f"v{__version__} · 演示数据 synthetic=true")
+role = st.sidebar.radio("选择你的角色", list(ROLE_PAGES), label_visibility="collapsed")
+page = st.sidebar.radio("功能入口", ROLE_PAGES[role], label_visibility="collapsed")
+st.sidebar.markdown("---")
+st.sidebar.caption("✅ 核心功能本地运行 · 无需联网 · LLM 仅增强")
 
 PAGES[page]()
