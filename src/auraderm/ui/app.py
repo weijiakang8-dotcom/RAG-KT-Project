@@ -42,6 +42,50 @@ BIZ = {
 STATUS_CN = {"passed": "正常", "warning": "提醒", "failed": "异常"}
 SEVERITY_CN = {"high": "严重", "medium": "中等", "low": "轻微"}
 
+# 演示登录账号（仅界面演示；生产环境需接入真实身份认证，见 docs/limitations.md）
+DEMO_ACCOUNTS = {
+    "admin": {"password": "demo123", "role": "🏠 总览（管理者/全员）", "name": "管理者（总览）"},
+    "manager": {"password": "demo123", "role": "💼 管理者", "name": "机构管理者"},
+    "ops": {"password": "demo123", "role": "📋 运营/数据人员", "name": "运营/数据人员"},
+    "consultant": {"password": "demo123", "role": "💬 咨询师/客服", "name": "咨询师/客服"},
+    "doctor": {"password": "demo123", "role": "🔬 医生/专业人员", "name": "医生/专业人员"},
+    "tech": {"password": "demo123", "role": "🛠️ 技术/IT", "name": "技术人员"},
+}
+
+
+# =====================================================================
+# 登录门禁（演示级 RBAC：登录后才能进入对应角色页面）
+# =====================================================================
+
+def _auth_gate() -> str | None:
+    """返回当前登录角色；未登录时渲染登录表单并返回 None（页面不再继续）。"""
+    if "auth" in st.session_state:
+        return st.session_state["auth"]["role"]
+
+    st.markdown(
+        """
+        <div style="text-align:center;padding:40px 0 10px">
+          <div style="font-size:40px">🩺</div>
+          <div style="font-size:26px;font-weight:800">AuraDerm</div>
+          <div style="font-size:14px;color:#888">医美机构数据治理与分析平台</div>
+        </div>
+        """, unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1, 1.6, 1])
+    with col2:
+        st.markdown("#### 角色登录")
+        account = st.selectbox("账号（角色）", list(DEMO_ACCOUNTS),
+                               format_func=lambda a: f"{DEMO_ACCOUNTS[a]['name']}（{a}）")
+        password = st.text_input("密码", type="password")
+        if st.button("登 录", type="primary", use_container_width=True):
+            if password == DEMO_ACCOUNTS[account]["password"]:
+                st.session_state["auth"] = {"account": account, **DEMO_ACCOUNTS[account]}
+                st.rerun()
+            else:
+                st.error("密码错误，请重试")
+        st.caption("演示环境：所有角色初始密码均为 `demo123`（仅供界面演示，"
+                   "非生产安全机制，见 README）。")
+    return None
+
 
 # =====================================================================
 # 公共组件
@@ -70,8 +114,9 @@ def _banner() -> None:
     st.markdown("---")
 
 
+@st.cache_data(ttl=30, show_spinner=False)
 def _load_metrics():
-    """统一加载指标，失败时优雅提示。"""
+    """统一加载指标（缓存 30s，避免每次切换页面重复查询 DuckDB）。"""
     from auraderm.analytics import metrics as M
 
     out = {}
@@ -85,6 +130,22 @@ def _load_metrics():
         except Exception as e:  # noqa: BLE001
             out[key] = {"error": str(e)}
     return out
+
+
+@st.cache_data(ttl=15, show_spinner=False)
+def _cached_quality_runs() -> list[dict]:
+    from auraderm.governance.engine import list_quality_runs
+
+    return list_quality_runs()
+
+
+@st.cache_data(ttl=15, show_spinner=False)
+def _cached_model_count() -> int:
+    from auraderm.experiment.registry import RunRegistry
+
+    reg = RunRegistry()
+    return sum(1 for t in ["malignancy", "xgb_conversion_demo", "metadata_baseline_clean"]
+               for r in reg.list_runs(t) if r["summary"])
 
 
 # =====================================================================
@@ -316,10 +377,9 @@ def page_customer() -> None:
     st.warning("本页面仅展示合成客户；评估结果仅供跟进排序参考，不代表真实效果，也不提供任何诊疗建议。")
     _banner()
 
-    from auraderm.experiment.registry import RunRegistry
     from auraderm.ml.business import ConversionPredictor
 
-    runs = RunRegistry().list_runs("xgb_conversion_demo")
+    runs = _cached_conversion_runs()
     if not runs:
         st.info("演示模型未就绪：请在终端运行 auraderm train-conversion")
         st.stop()
@@ -439,9 +499,7 @@ def page_clinic() -> None:
 
     st.markdown("---")
     st.subheader("📋 模型评估摘要（真实数据实验）")
-    from auraderm.experiment.registry import RunRegistry
-
-    runs = [r for r in RunRegistry().list_runs("malignancy") if r["summary"]]
+    runs = _cached_malignancy_runs()
     if runs:
         run = sorted(runs, key=lambda r: r["run_id"], reverse=True)[0]
         t = run["summary"].get("test", {})
@@ -473,8 +531,8 @@ def page_tech() -> None:
 
     c1, c2, c3, c4 = st.columns(4)
     _kpi(c1, "数据源", "5", "个业务表", "客户/预约/咨询/项目/随访", "#1f77b4")
-    _kpi(c2, "治理任务", len(_quality_runs()), "次", "历次数据体检", "#4C9F70")
-    _kpi(c3, "实验模型", _model_count(), "个", "影像 + 业务演示模型", "#9B59B6")
+    _kpi(c2, "治理任务", len(_cached_quality_runs()), "次", "历次数据体检", "#4C9F70")
+    _kpi(c3, "实验模型", _cached_model_count(), "个", "影像 + 业务演示模型", "#9B59B6")
     _kpi(c4, "运行设备", S.resolved_device, "", "本地推理加速", "#E6A23C")
 
     t1, t2 = st.tabs(["数据源与 Schema", "审计日志"])
@@ -490,18 +548,18 @@ def page_tech() -> None:
         st.dataframe(pd.DataFrame(read_audit(limit=50)), use_container_width=True)
 
 
-def _quality_runs():
-    from auraderm.governance.engine import list_quality_runs
-
-    return list_quality_runs()
-
-
-def _model_count() -> int:
+@st.cache_data(ttl=15, show_spinner=False)
+def _cached_conversion_runs() -> list[dict]:
     from auraderm.experiment.registry import RunRegistry
 
-    reg = RunRegistry()
-    return sum(1 for t in ["malignancy", "xgb_conversion_demo", "metadata_baseline_clean"]
-               for r in reg.list_runs(t) if r["summary"])
+    return RunRegistry().list_runs("xgb_conversion_demo")
+
+
+@st.cache_data(ttl=15, show_spinner=False)
+def _cached_malignancy_runs() -> list[dict]:
+    from auraderm.experiment.registry import RunRegistry
+
+    return [r for r in RunRegistry().list_runs("malignancy") if r["summary"]]
 
 
 # =====================================================================
@@ -636,9 +694,7 @@ def page_ai_assistant() -> None:
     # ---- 数据问题解释 ----
     with t2:
         st.markdown("**从最近一次数据体检中选一个问题，让 AI 解释并给出处理思路**")
-        from auraderm.governance.engine import list_quality_runs
-
-        runs = list_quality_runs()
+        runs = _cached_quality_runs()
         if not runs:
             st.info("暂无体检记录（先去「数据体检中心」跑一次体检）。")
         else:
@@ -703,8 +759,25 @@ st.sidebar.markdown(
     </div>
     """, unsafe_allow_html=True)
 st.sidebar.caption(f"v{__version__} · 演示数据 synthetic=true")
-role = st.sidebar.radio("选择你的角色", list(ROLE_PAGES), label_visibility="collapsed")
-page = st.sidebar.radio("功能入口", ROLE_PAGES[role], label_visibility="collapsed")
+
+# ---- 登录门禁：未登录只显示登录表单 ----
+role_key = _auth_gate()
+if role_key is None:
+    st.stop()
+
+auth = st.session_state["auth"]
+st.sidebar.markdown(
+    f"""<div style="background:#f0f7ff;border-radius:10px;padding:10px;margin-bottom:6px">
+        <div style="font-size:13px;color:#333">👤 {auth['name']}</div>
+        <div style="font-size:11px;color:#888">账号：{auth['account']}</div></div>""",
+    unsafe_allow_html=True)
+if st.sidebar.button("🚪 退出登录", use_container_width=True):
+    del st.session_state["auth"]
+    st.rerun()
+
+# ---- 按登录角色展示其页面（演示级 RBAC） ----
+pages = ROLE_PAGES[role_key]
+page = st.sidebar.radio("功能入口", pages, label_visibility="collapsed")
 st.sidebar.markdown("---")
 st.sidebar.caption("✅ 核心功能本地运行 · 无需联网 · LLM 仅增强")
 

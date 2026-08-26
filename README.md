@@ -104,7 +104,12 @@ flowchart TB
 
 ## 4. 六角色工作台
 
-> 实现：Streamlit 单应用多角色入口（产品结构演示，非复杂 RBAC）｜详见 [docs/role_workflows.md](docs/role_workflows.md)
+> 实现：Streamlit 单应用多角色入口（**演示级 RBAC：登录后进入对应角色页面**）
+> 详见 [docs/role_workflows.md](docs/role_workflows.md)
+
+**演示账号（密码统一 `demo123`）**：`admin`（总览/全员）、`manager`（管理者）、`ops`（运营/数据）、
+`consultant`（咨询师/客服）、`doctor`（医生/专业）、`tech`（技术/IT）。
+切换角色需登出后重新登录（演示登录非生产安全机制，见 [docs/limitations.md](docs/limitations.md)）。
 
 | 角色入口 | 页面 | 数据性质 |
 | --- | --- | --- |
