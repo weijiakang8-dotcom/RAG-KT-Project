@@ -49,6 +49,6 @@
    vLLM 未部署（见 docs/llm_inference.md）；
 3. **Langfuse 凭据未配置**：本地服务已部署（127.0.0.1:3010），当前使用本地 JSONL tracing
    双通道；配置 AURADERM_LANGFUSE_PUBLIC_KEY/SECRET_KEY 后自动切换（代码已就绪）；
-4. **RAG 向量检索为 TF-IDF**：未使用 transformer embedding / cross-encoder reranker
-   （磁盘/内存约束，见 docs/rag_architecture.md 升级路线）；
+4. **RAG 双档检索**：默认 TF-IDF；增强档（bge-small-zh embedding + bge-reranker-base）
+   已接入并评测（hit@5 92.7%）；GGUF/INT8 量化与 vLLM 未执行（MLX 4bit 已作为量化等价实现）；
 5. 微调与 RAG 训练/评测数据均为合成数据（synthetic=true），不代表真实业务效果。

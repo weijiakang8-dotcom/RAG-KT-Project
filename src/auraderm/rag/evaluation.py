@@ -131,11 +131,12 @@ def build_eval_set() -> list[dict]:
     return items
 
 
-def run_rag_evaluation(out_dir: Path | None = None, use_llm: bool = False) -> dict:
-    """跑完整 RAG 评测（默认离线模板路径，保证确定性；LLM 可选）。"""
+def run_rag_evaluation(out_dir: Path | None = None, use_llm: bool = False,
+                       use_transformer: bool = False) -> dict:
+    """跑完整 RAG 评测（默认离线模板路径；use_transformer=True 用 bge embedding + rerank）。"""
     rebuild_knowledge()
     eval_set = build_eval_set()
-    retriever = HybridRetriever()
+    retriever = HybridRetriever(use_transformer=use_transformer)
     results = []
     lat = []
     n_fallback = 0
@@ -184,7 +185,7 @@ def run_rag_evaluation(out_dir: Path | None = None, use_llm: bool = False) -> di
         "by_category": {c: round(100.0 * sum(r["hit"] for r in results if r["category"] == c) /
                                  max(1, sum(1 for r in results if r["category"] == c)), 1)
                         for c in {r["category"] for r in results}},
-        "detail": results, "use_llm": use_llm,
+        "detail": results, "use_llm": use_llm, "retriever": "transformer" if use_transformer else "tfidf",
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     if out_dir is not None:

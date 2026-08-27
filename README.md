@@ -218,8 +218,11 @@ auraderm uploads          # 查看已接入数据
 | RAG 混合检索 | ✅ 完成 | BM25 + TF-IDF 向量 + RRF + 确定性重排；55 题评测 **hit@5 85.5%**、延迟 3ms（docs/rag_architecture.md） |
 | LangGraph Agent | ✅ 完成 | 客户跟进 Agent：8 白名单只读工具 + 规划/反思/人工审核 + trace（docs/agent_architecture.md） |
 | 可观测性 | ✅ 完成 | Langfuse 本地部署（127.0.0.1:3010，凭据未配置→本地 JSONL 双通道）（docs/observability.md） |
-| 推理评测 | ✅ 完成 | base vs LoRA 延迟/内存/大小；**量化未执行**（MPS 不支持 bitsandbytes，如实标注）（docs/llm_inference.md） |
-| vLLM 部署 | ❌ 未实施 | 文档列为后续（见 docs/llm_inference.md） |
+| 推理评测 | ✅ 完成 | base vs LoRA 延迟/内存/大小（docs/llm_inference.md） |
+| MLX 4bit 量化 | ✅ 完成 | Qwen2.5-0.5B 942→276MB（-71%）+ OpenAI 兼容服务（127.0.0.1:8090） |
+| vLLM 部署 | ❌ 未实施 | 不支持 MPS；以 MLX server 为等价替代（如实标注） |
+| transformer 检索增强 | ✅ 完成 | bge-small-zh embedding + bge-reranker：hit@5 **92.7%**（vs TF-IDF 85.5%）（docs/rag_architecture.md） |
+| Langfuse 数据接入 | ⏳ 待配置凭据 | 服务已部署 + 代码已就绪；UI 注册后一键验证（docs/langfuse_quickstart.md） |
 
 ## 10. 机器学习案例
 

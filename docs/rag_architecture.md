@@ -15,14 +15,16 @@
 数据字典（字段/枚举/脱敏，含中文别名）、23 条治理规则、指标定义、
 平台文档（模型卡/合规/限制/工作流）、质量问题 FAQ —— 共 112+ 条目。
 
-## 选型说明（诚实）
-- **BM25**：真实调用 rank-bm25（OKAPI）；
-- **向量检索**：TF-IDF 向量（本地、零模型下载、零磁盘成本）。未使用 transformer
-  embedding / bge-reranker——受本机磁盘与内存约束（16GB / 76GB 可用），且避免模型
-  下载导致磁盘再次爆满；升级路线见下；
-- **重排**：确定性规则（融合分+类型权重+长度惩罚），非 cross-encoder；
-- 回答必须附引用（id/标题/来源），无来源不编造；LLM 不可用时离线模板回答。
+## 检索实现（两档，均可真实运行）
+- **默认（TF-IDF）**：BM25 + TfidfVectorizer 向量 + RRF + 确定性重排（零模型下载）；
+- **增强（transformer，已接入）**：BM25 + **BAAI/bge-small-zh-v1.5** embedding（95MB）
+  + RRF + **BAAI/bge-reranker-base** cross-encoder 重排（1.1GB）；
+  切换：`HybridRetriever(use_transformer=True)` / 评测脚本 `--use-transformer`。
 
-## 升级路线（未实施，如实标注）
-1. sentence-transformers embedding（MiniLM，约 90MB）+ bge-reranker（约 1.1GB）；
-2. 需先评估磁盘（当前 hf 缓存 1.9GB，新增约 1.2GB 在可控范围，但需在磁盘 >20GB 时执行）。
+## 对比评测（55 题，experiments/rag/eval/retriever_comparison.json 权威）
+| 检索器 | hit@5 | context recall | 延迟均值 |
+| --- | --- | --- | --- |
+| TF-IDF（默认） | 85.5% | 63.6% | 3.1ms |
+| bge embedding + rerank | **92.7%** | **72.7%** | 262ms |
+
+- 回答必须附引用（id/标题/来源），无来源不编造；LLM 不可用时离线模板回答。
