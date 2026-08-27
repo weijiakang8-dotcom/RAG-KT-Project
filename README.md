@@ -222,7 +222,7 @@ auraderm uploads          # 查看已接入数据
 | MLX 4bit 量化 | ✅ 完成 | Qwen2.5-0.5B 942→276MB（-71%）+ OpenAI 兼容服务（127.0.0.1:8090） |
 | vLLM 部署 | ❌ 未实施 | 不支持 MPS；以 MLX server 为等价替代（如实标注） |
 | transformer 检索增强 | ✅ 完成 | bge-small-zh embedding + bge-reranker：hit@5 **92.7%**（vs TF-IDF 85.5%）（docs/rag_architecture.md） |
-| Langfuse 数据接入 | ⏳ 待配置凭据 | 服务已部署 + 代码已就绪；UI 注册后一键验证（docs/langfuse_quickstart.md） |
+| Langfuse 数据接入 | ✅ 已接入 | 凭据已配置；trace 真实写入 ClickHouse 验证通过（docs/langfuse_quickstart.md） |
 
 ## 10. 机器学习案例
 

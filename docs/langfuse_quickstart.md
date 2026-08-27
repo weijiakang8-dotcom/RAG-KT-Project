@@ -1,10 +1,10 @@
 # Langfuse 数据接入快速指南（本地实例已运行）
 
-## 现状
-- Langfuse 本地服务已在运行：http://127.0.0.1:3010（6 容器健康，端口避开本机已有服务）；
-- SDK 与接入代码已就绪（`src/auraderm/observability/langfuse_client.py`）：
-  配置凭据后自动真实写入 Langfuse；未配置时自动降级本地 JSONL tracing；
-- **当前凭据未配置**（NextAuth 注册需浏览器交互，未做无头自动化）。
+## 现状：已接入（真实写入验证通过）
+- Langfuse 本地服务运行中：http://127.0.0.1:3010（6 容器健康，端口避开本机已有服务）；
+- 凭据已配置（.env，gitignored）；Agent/RAG/LLM trace 真实写入 Langfuse（ClickHouse
+  `events_core` 实测可见：trace 3c28c51a… 含 customer_profile/satisfaction spans）；
+- 未配置凭据的环境自动降级本地 JSONL tracing（行为不变）。
 
 ## 2 分钟接入步骤
 1. 浏览器打开 http://127.0.0.1:3010，注册账号（任意邮箱）并登录；

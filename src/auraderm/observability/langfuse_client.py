@@ -13,9 +13,23 @@ import os
 
 logger = logging.getLogger(__name__)
 
-_host = os.environ.get("AURADERM_LANGFUSE_HOST", "http://127.0.0.1:3010")
-_pub = os.environ.get("AURADERM_LANGFUSE_PUBLIC_KEY", "")
-_sec = os.environ.get("AURADERM_LANGFUSE_SECRET_KEY", "")
+def _load_config() -> tuple[str, str, str]:
+    """优先环境变量；否则从 Settings（.env）读取。"""
+    host = os.environ.get("AURADERM_LANGFUSE_HOST", "")
+    pub = os.environ.get("AURADERM_LANGFUSE_PUBLIC_KEY", "")
+    sec = os.environ.get("AURADERM_LANGFUSE_SECRET_KEY", "")
+    if pub and sec:
+        return pub, sec, host or "http://127.0.0.1:3010"
+    try:
+        from auraderm.config import get_settings  # noqa: PLC0415
+
+        s = get_settings()
+        return s.langfuse_public_key, s.langfuse_secret_key, s.langfuse_host or "http://127.0.0.1:3010"
+    except Exception:  # noqa: BLE001
+        return "", "", "http://127.0.0.1:3010"
+
+
+_pub, _sec, _host = _load_config()
 
 _use_langfuse = bool(_pub and _sec)
 _client = None
@@ -40,13 +54,17 @@ def record_trace(kind: str, session_id: str, spans: list[dict], summary: str,
     if _use_langfuse and _client is not None:
         try:
             name = f"{kind}-{session_id}"
-            with _client.start_trace(name=name, session_id=session_id, metadata=meta or {}) as trace:
-                for s in spans:
-                    trace.span(name=s.get("name", "step"),
-                               metadata={"ok": s.get("ok", True),
-                                         "latency_ms": s.get("latency_ms"),
-                                         **(s.get("meta") or {})})
-                trace.update(output=summary[:400], metadata={"fallback": fallback})
+            trace = _client.start_observation(
+                name=name, as_type="trace",
+                metadata={**(meta or {}), "fallback": fallback})
+            for s in spans:
+                span = trace.start_observation(
+                    name=s.get("name", "step"), as_type="tool",
+                    metadata={"ok": s.get("ok", True),
+                              "latency_ms": s.get("latency_ms"),
+                              **(s.get("meta") or {})})
+                span.end()
+            trace.update(output=summary[:400])
             _client.flush()
             return
         except Exception as e:  # noqa: BLE001

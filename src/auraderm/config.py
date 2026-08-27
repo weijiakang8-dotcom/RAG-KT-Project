@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     llm_max_tokens: int = 800
 
+    # ---- 可观测性（Langfuse；未配置时本地 tracing 兜底） ----
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_host: str = "http://127.0.0.1:3010"
+
     # ---- API ----
     api_host: str = "127.0.0.1"
     api_port: int = 8000
