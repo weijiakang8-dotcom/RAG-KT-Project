@@ -36,9 +36,10 @@ def test_hybrid_retrieval_relevance():
     from auraderm.rag.retriever import HybridRetriever
 
     # 知识库必须包含模型卡数值行条目（构建完整性）
-    entries, _ = build_knowledge_base()
+    entries, _stats = build_knowledge_base()
+    mc = [e["title"] for e in entries if "模型卡" in e["title"]]
     assert any("模型卡指标行" in e["title"] for e in entries), \
-        "知识库缺少模型卡指标行条目"
+        f"知识库缺少模型卡指标行条目（n={len(entries)}，模型卡条目={mc[:8]}）"
     r = HybridRetriever(entries=entries)
     docs = r.retrieve("到诊率是怎么计算的？", top_k=3)
     assert any("到诊率" in d["title"] or "到诊率" in d["content"] for d in docs)
