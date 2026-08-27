@@ -23,6 +23,10 @@ from auraderm.llm.providers import (
 
 logger = logging.getLogger(__name__)
 
+# LLM 否定性回答检测（防"有数据却说没数据"的摆烂型幻觉）
+_NEGATION_RE = __import__("re").compile(
+    r"无法|未提供|没有数据|不存在|无法计算|没有该|未能获取|查不到")
+
 DISCLAIMER = "以上内容由平台自动生成（模板/LLM 润色），仅用于数据工作辅助，不构成医疗建议。"
 
 
@@ -83,7 +87,7 @@ class LLMClient:
             base = ("未识别到可查询的指标意图。可尝试：客户数量、项目分布、满意度、"
                     "转化率、月度趋势、数据质量。")
             return {"text": base, "intent": None, "source": "template", "disclaimer": DISCLAIMER}
-        facts = self._render_facts(intent, metrics)
+        facts = self._render_facts(intent, metrics, q)
         if not self.enabled:
             return {"text": facts, "intent": intent, "source": "template", "disclaimer": DISCLAIMER}
         try:
@@ -92,6 +96,9 @@ class LLMClient:
                                               "不得编造数字，不得给出医疗建议。"},
                 {"role": "user", "content": f"问题：{question}\n事实数据：\n{facts}"},
             ])
+            # 防摆烂：LLM 声称"无数据"而事实非空时，回退确定性事实（治本：避免 LLM 幻觉否定）
+            if _NEGATION_RE.search(text) and "暂无数据" not in facts:
+                return {"text": facts, "intent": intent, "source": "template", "disclaimer": DISCLAIMER}
             return {"text": text, "intent": intent, "source": "llm", "disclaimer": DISCLAIMER}
         except LLMUnavailable:
             return {"text": facts, "intent": intent, "source": "template", "disclaimer": DISCLAIMER}
@@ -105,7 +112,7 @@ class LLMClient:
                     "转化率、月度趋势、数据质量。")
             yield base, {"source": "template", "intent": None, "disclaimer": DISCLAIMER}
             return
-        facts = self._render_facts(intent, metrics)
+        facts = self._render_facts(intent, metrics, q)
         if not self.enabled:
             yield facts, {"source": "template", "intent": intent, "disclaimer": DISCLAIMER}
             return
@@ -142,14 +149,16 @@ class LLMClient:
 
     @staticmethod
     def _detect_intent(q: str) -> str | None:
+        # 具体意图优先，patient（含"客户"）作为兜底，避免"客户满意度/客户预约"误路由
         intent_map = [
             ("lifecycle", ["生命周期", "漏斗", "客户旅程"]),
-            ("patient", ["患者", "客户", "病人", "customer", "patient"]),
-            ("satisfaction", ["满意", "satisfaction", "回访", "投诉"]),
+            ("appointments", ["到诊", "爽约", "预约", "取消", "appointment"]),
+            ("satisfaction", ["满意", "satisfaction", "回访", "复诊", "投诉"]),
             ("conversion", ["转化", "conversion", "成交"]),
             ("procedure", ["项目", "procedure", "治疗", "营收", "收入", "revenue"]),
             ("monthly", ["趋势", "月度", "每月", "trend", "month"]),
             ("quality", ["质量", "quality", "缺失", "重复", "pii", "问题"]),
+            ("patient", ["患者", "客户", "病人", "customer", "patient"]),
         ]
         for intent, kws in intent_map:
             if any(k in q for k in kws):
@@ -157,7 +166,7 @@ class LLMClient:
         return None
 
     @staticmethod
-    def _render_facts(intent: str, metrics: dict[str, Any]) -> str:
+    def _render_facts(intent: str, metrics: dict[str, Any], q: str = "") -> str:
         """把结构化指标渲染为业务化中文事实（非技术人员可读，无 JSON）。"""
 
         def fmt(v, suffix=""):
@@ -180,8 +189,16 @@ class LLMClient:
             if "error" in m:
                 return "暂无客户统计（缺少数据）。"
             return (f"客户档案共 {fmt(m.get('total_customers'), ' 人')}。"
-                    f"其中女性 {dist(m.get('by_gender', []), {'female': '女性 ', 'male': '男性 ', 'unknown': '未知 '})}；"
+                    f"性别分布：{dist(m.get('by_gender', []), {'female': '女性', 'male': '男性', 'unknown': '未知'})}；"
                     f"主要来源渠道：{dist(m.get('by_channel', []), {})}。")
+        if intent == "appointments":
+            m = metrics.get("appointments", {})
+            if "error" in m:
+                return "暂无预约统计（缺少数据）。"
+            return (f"近期预约共 {fmt(m.get('total_appointments'), ' 次')}，"
+                    f"到诊率 {fmt(m.get('arrival_rate'), '%')}，"
+                    f"爽约率 {fmt(m.get('no_show_rate'), '%')}，"
+                    f"取消率 {fmt(m.get('cancel_rate'), '%')}。")
         if intent == "lifecycle":
             m = metrics.get("lifecycle", {})
             funnel = m.get("funnel", []) if m else []
@@ -223,6 +240,17 @@ class LLMClient:
             parts = "；".join(f"{r.get('ym')} 营收 {fmt(r.get('revenue'), ' 元')}" for r in recent)
             return f"近 6 个月营收趋势：{parts}。"
         if intent == "quality":
+            # 具体规则词优先给出针对性解释（确定性），否则回到最新体检报告
+            rule_hits = {
+                "重复": "客户编号/主键重复会导致统计与关联错乱，建议合并重复档案并保留最新版本。",
+                "缺失": "关键字段缺失会导致指标计算偏差与跟进失效，建议补齐或标记为失联。",
+                "年龄": "年龄超出合理范围多为录入口径问题，建议修正并校验 0-120。",
+                "pii": "检出电话等敏感信息，需按掩码规则脱敏后再进入事实层。",
+                "时间": "到诊时间早于预约时间说明时间逻辑冲突，建议统一录入口径。",
+            }
+            for kw, explain in rule_hits.items():
+                if kw in q:
+                    return f"关于「{kw}」问题：{explain}"
             m = metrics.get("quality", {})
             hist = m.get("history", []) if m else []
             if not hist:

@@ -57,7 +57,7 @@ def _collect_real_images() -> None:
 def _round(round_no: int, errors: list[str]) -> bool:
     from fastapi.testclient import TestClient  # noqa: PLC0415
 
-    from auraderm.api.app import create_app, clear_metric_cache  # noqa: PLC0415
+    from auraderm.api.app import clear_metric_cache, create_app  # noqa: PLC0415
 
     client = TestClient(create_app())
     ok = True

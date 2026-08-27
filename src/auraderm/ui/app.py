@@ -798,7 +798,7 @@ def page_ai_assistant() -> None:
             st.session_state.chat_history.append({"role": "user", "content": q})
             with st.chat_message("user"):
                 st.markdown(q)
-            all_m = {"patient": M.customer_summary(), "procedure": M.treatments_summary(),
+            all_m = {"appointments": M.appointments_summary(), "patient": M.customer_summary(), "procedure": M.treatments_summary(),
                      "satisfaction": M.followups_summary(), "conversion": M.conversion_summary(),
                      "monthly": M.monthly_trends(), "quality": M.quality_trend(),
                      "lifecycle": M.customer_lifecycle()}

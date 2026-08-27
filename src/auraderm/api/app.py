@@ -273,6 +273,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         client = make_client(s)
         all_metrics = {
+            "appointments": M.appointments_summary(),
             "patient": M.customer_summary(), "procedure": M.treatments_summary(),
             "satisfaction": M.followups_summary(), "conversion": M.conversion_summary(),
             "monthly": M.monthly_trends(), "quality": M.quality_trend(),
@@ -291,6 +292,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
             client = make_client(s)
             all_metrics = {
+                "appointments": M2.appointments_summary(),
                 "patient": M2.customer_summary(), "procedure": M2.treatments_summary(),
                 "satisfaction": M2.followups_summary(), "conversion": M2.conversion_summary(),
                 "monthly": M2.monthly_trends(), "quality": M2.quality_trend(),
