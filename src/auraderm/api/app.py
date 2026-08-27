@@ -104,6 +104,19 @@ class PredictRecordRequest(BaseModel):
     record: dict
 
 
+class AgentRequest(BaseModel):
+    input: str
+    session_id: str = "demo"
+
+
+class RagAskRequest(BaseModel):
+    question: str
+    top_k: int = 4
+    use_llm: bool = True
+
+
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     s = get_settings()
@@ -766,6 +779,69 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         return {"model_card_markdown": text, "disclaimer": DISCLAIMER,
                 "positioning": "皮肤镜域内验证案例；不是临床诊断系统。"}
+
+    # ---------------- 可观测性 ----------------
+    @app.get("/api/observability/traces")
+    def api_observability_traces(kind: str | None = None, limit: int = 100) -> list[dict]:
+        from auraderm.observability.trace import list_traces  # noqa: PLC0415
+
+        return list_traces(kind=kind, limit=limit)
+
+    @app.get("/api/observability/summary")
+    def api_observability_summary() -> dict:
+        from auraderm.observability.trace import trace_summary  # noqa: PLC0415
+
+        return trace_summary()
+
+    # ---------------- RAG（知识库问答） ----------------
+    @app.post("/api/rag/ask")
+    def api_rag_ask(body: RagAskRequest) -> dict:
+        """RAG 问答：混合检索 + 引用来源（LLM 或离线模板）。"""
+        from auraderm.rag.qa import ask  # noqa: PLC0415
+
+        if not body.question.strip():
+            raise HTTPException(status_code=400, detail="question 不能为空")
+        return ask(body.question, top_k=body.top_k, use_llm=body.use_llm)
+
+    @app.get("/api/rag/knowledge")
+    def api_rag_knowledge() -> dict:
+        """知识库统计与检索器状态。"""
+        from auraderm.rag.knowledge_base import load_knowledge_base  # noqa: PLC0415
+
+        entries = load_knowledge_base()
+        return {"n_entries": len(entries),
+                "by_type": {t: sum(1 for e in entries if e.get("type") == t) for t in
+                            {e.get("type") for e in entries}}}
+
+    @app.get("/api/rag/evaluate")
+    def api_rag_evaluate() -> dict:
+        """运行 RAG 评测（离线路径，55 题）。"""
+        from auraderm.rag.evaluation import run_rag_evaluation  # noqa: PLC0415
+
+        rep = run_rag_evaluation(out_dir=s.experiments_dir / "rag" / "eval", use_llm=False)
+        return {k: v for k, v in rep.items() if k != "detail"}
+
+    # ---------------- Agent（客户跟进） ----------------
+    @app.post("/api/agent/followup")
+    def api_agent_followup(body: AgentRequest) -> dict:
+        """执行客户跟进 Agent（LangGraph 编排，只读白名单工具）。"""
+        from auraderm.agent.core import run_followup_agent  # noqa: PLC0415
+
+        if not body.input.strip():
+            raise HTTPException(status_code=400, detail="input 不能为空")
+        return run_followup_agent(body.input, body.session_id)
+
+    @app.get("/api/agent/traces")
+    def api_agent_traces() -> list[dict]:
+        from auraderm.agent.core import list_traces  # noqa: PLC0415
+
+        return list_traces()
+
+    @app.get("/api/agent/tools")
+    def api_agent_tools() -> list[dict]:
+        from auraderm.agent import tools  # noqa: PLC0415
+
+        return tools.list_tools()
 
     # ---------------- React 前端（web/dist，SPA） ----------------
     from fastapi.responses import FileResponse  # noqa: PLC0415

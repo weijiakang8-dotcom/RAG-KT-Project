@@ -120,10 +120,63 @@ def main() -> None:
         optim="adamw_torch",
     )
     trainer = Trainer(model=model, args=training_args, train_dataset=ds, processing_class=tokenizer)
-    trainer.train()
+    train_result = trainer.train()
     model.save_pretrained(args.output / "adapter")
     tokenizer.save_pretrained(args.output / "adapter")
-    logger.info("微调完成: %s", args.output / "adapter")
+
+    # ---- 训练产物：loss 曲线 + manifest ----
+    import hashlib  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+    import time as _time  # noqa: PLC0415
+
+    import matplotlib  # noqa: PLC0415
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: PLC0415
+
+    steps = [m.get("step") for m in trainer.state.log_history if "loss" in m]
+    losses = [m["loss"] for m in trainer.state.log_history if "loss" in m]
+    if steps and losses:
+        fig, ax = plt.subplots(figsize=(7, 4))
+        ax.plot(steps, losses, marker="o", color="#B45309")
+        ax.set_xlabel("step")
+        ax.set_ylabel("loss")
+        ax.set_title("LoRA fine-tuning loss")
+        ax.grid(alpha=.3)
+        (args.output / "metrics").mkdir(parents=True, exist_ok=True)
+        fig.savefig(args.output / "metrics" / "loss_curve.png", dpi=120)
+        plt.close(fig)
+
+    data_sha = hashlib.sha256(args.data.read_bytes()).hexdigest()[:16]
+    try:
+        commit = subprocess.run(["git", "-C", str(Path(__file__).resolve().parents[1]),
+                                 "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        commit = "unknown"
+    manifest = {
+        "task": "sft_lora_domain_finetune",
+        "base_model": args.base_model,
+        "adapter_dir": str(args.output / "adapter"),
+        "instruction_data": str(args.data),
+        "instruction_data_sha256": data_sha,
+        "n_samples": len(rows),
+        "epochs": args.epochs, "lora_r": args.lora_r, "lora_alpha": args.lora_alpha,
+        "learning_rate": 2e-4, "batch_size": 2, "grad_accumulation": 4,
+        "trainable_params_m": round(trainable / 1e6, 2),
+        "total_params_m": round(sum(p.numel() for p in model.parameters()) / 1e6, 1),
+        "final_train_loss": train_result.metrics.get("train_loss"),
+        "final_step": int(train_result.global_step),
+        "device": device, "torch": torch.__version__,
+        "code_commit": commit,
+        "started_at": _time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "synthetic_data": True,
+        "note": "训练数据为 Aura Clinic 合成数据（synthetic=true）；结果仅用于流程验证与领域适配研究，不代表真实业务效果。",
+    }
+    (args.output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
+                                               encoding="utf-8")
+    logger.info("微调完成: %s（final loss=%s, steps=%d）",
+                args.output / "adapter", manifest["final_train_loss"], manifest["final_step"])
 
     if args.eval:
         _run_eval(args.output, args.base_model)
