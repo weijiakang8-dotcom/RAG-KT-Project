@@ -36,10 +36,10 @@ export const explainIssue = (dataset, ruleId) =>
   api.post('/api/v1/llm/explain-issue', { dataset, rule_id: ruleId }).then(r => r.data)
 
 export const ACCOUNTS = {
-  admin: { role: '总览', pages: ['dashboard', 'health', 'assistant'], name: '管理者（总览）' },
+  admin: { role: '总览', pages: ['dashboard', 'health', 'assistant', 'agent', 'rag'], name: '管理者（总览）' },
   manager: { role: '管理者', pages: ['dashboard', 'health'], name: '机构管理者' },
-  ops: { role: '运营/数据', pages: ['ingest', 'health', 'dashboard'], name: '运营/数据人员' },
-  consultant: { role: '咨询师', pages: ['assistant'], name: '咨询师/客服' },
+  ops: { role: '运营/数据', pages: ['ingest', 'health', 'dashboard', 'agent', 'rag'], name: '运营/数据人员' },
+  consultant: { role: '咨询师', pages: ['assistant', 'agent'], name: '咨询师/客服' },
   doctor: { role: '医生', pages: ['clinic'], name: '医生/专业人员' },
   tech: { role: '技术', pages: ['dashboard', 'health', 'assistant'], name: '技术人员' },
 }

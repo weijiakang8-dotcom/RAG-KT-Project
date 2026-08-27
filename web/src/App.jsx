@@ -9,6 +9,8 @@ const Health = lazy(() => import('./views/Health.jsx'))
 const Assistant = lazy(() => import('./views/Assistant.jsx'))
 const Ingest = lazy(() => import('./views/Ingest.jsx'))
 const Clinic = lazy(() => import('./views/Clinic.jsx'))
+const Agent = lazy(() => import('./views/Agent.jsx'))
+const Rag = lazy(() => import('./views/Rag.jsx'))
 import { ACCOUNTS } from './api.js'
 
 const { Sider, Header, Content } = Layout
@@ -19,6 +21,8 @@ const MENU = {
   assistant: { label: 'AI 助手', el: <Assistant /> },
   ingest: { label: '数据接入', el: <Ingest /> },
   clinic: { label: '皮肤评估助手', el: <Clinic /> },
+  agent: { label: '客户跟进 Agent', el: <Agent /> },
+  rag: { label: '知识库问答', el: <Rag /> },
 }
 
 export default function App() {
