@@ -8,7 +8,7 @@
 ![CI](https://img.shields.io/github/actions/workflow/status/weijiakang8-dotcom/AuraDerm/ci.yml?branch=main)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
-![Tests](https://img.shields.io/badge/tests-78%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-96%20passed-brightgreen)
 ![Real Data](https://img.shields.io/badge/real%20data-DermaMNIST--C%202024-blue)
 ![Synthetic](https://img.shields.io/badge/demo%20data-synthetic%2C%20clearly%20marked-orange)
 
@@ -206,6 +206,20 @@ auraderm uploads          # 查看已接入数据
 - 业务预测模型（转化预测）：**合成演示**（AUC≈0.48 属预期——合成目标为随机注入，无真实信号）；
 - 合成数据**严禁**进入真实模型训练与评估；README/UI/API 中真实与合成边界始终明确；
 - 原始真实数据不提交仓库（许可证约束），提供下载脚本、SHA256、数据卡。
+
+## 9.1 大模型能力（LLM / RAG / Agent / 微调）
+
+| 能力 | 状态（如实） | 证据 |
+| --- | --- | --- |
+| 指令数据构造 | ✅ 完成 | 96 条/5 类任务，确定性答案，可复现（docs/llm_finetune.md） |
+| 领域评测体系 | ✅ 完成 | 数字一致性/忠实度/幻觉标记；API 模型 100%/100%/0 幻觉（docs/llm_evaluation.md） |
+| LoRA 微调 | ✅ 完成 | Qwen2.5-0.5B，36 steps，adapter + manifest + loss 曲线（16.8MB） |
+| 微调三线评测 | ✅ 完成 | 基座/LoRA/API 对比：**LoRA 未超过基座**（0.5B 能力上限，有效实验结论） |
+| RAG 混合检索 | ✅ 完成 | BM25 + TF-IDF 向量 + RRF + 确定性重排；55 题评测 **hit@5 85.5%**、延迟 3ms（docs/rag_architecture.md） |
+| LangGraph Agent | ✅ 完成 | 客户跟进 Agent：8 白名单只读工具 + 规划/反思/人工审核 + trace（docs/agent_architecture.md） |
+| 可观测性 | ✅ 完成 | Langfuse 本地部署（127.0.0.1:3010，凭据未配置→本地 JSONL 双通道）（docs/observability.md） |
+| 推理评测 | ✅ 完成 | base vs LoRA 延迟/内存/大小；**量化未执行**（MPS 不支持 bitsandbytes，如实标注）（docs/llm_inference.md） |
+| vLLM 部署 | ❌ 未实施 | 文档列为后续（见 docs/llm_inference.md） |
 
 ## 10. 机器学习案例
 
@@ -419,6 +433,15 @@ docker compose up --build
 | [docs/data_card.md](docs/data_card.md) | 数据卡（v2 汇总） |
 | [docs/model_card.md](docs/model_card.md) | 模型卡（v2 汇总 + 错误分析） |
 | [docs/compliance.md](docs/compliance.md) | 医疗安全与合规总纲 |
+| [docs/llm_finetune.md](docs/llm_finetune.md) | LoRA 微调（指令数据/训练/复现） |
+| [docs/llm_evaluation.md](docs/llm_evaluation.md) | 领域评测（三线对比/评测驱动修复） |
+| [docs/rag_architecture.md](docs/rag_architecture.md) | RAG 架构与选型（BM25+向量+重排） |
+| [docs/rag_evaluation.md](docs/rag_evaluation.md) | RAG 评测（55 题/85.5% 命中） |
+| [docs/agent_architecture.md](docs/agent_architecture.md) | 客户跟进 Agent（LangGraph） |
+| [docs/observability.md](docs/observability.md) | 可观测性（Langfuse 本地/双通道 trace） |
+| [docs/llm_inference.md](docs/llm_inference.md) | 推理性能与量化评估 |
+| [docs/model_registry.md](docs/model_registry.md) | 模型与实验登记 |
+| [docs/security_and_compliance.md](docs/security_and_compliance.md) | 安全与合规边界 |
 | [docs/limitations.md](docs/limitations.md) | 已知限制与未验证项（v2） |
 | [docs/migration_from_rag_kt.md](docs/migration_from_rag_kt.md) | RAG-KT 迁移说明（招聘者版） |
 | [docs/job_interview_story.md](docs/job_interview_story.md) | 求职项目介绍（面试版） |

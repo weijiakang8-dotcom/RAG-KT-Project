@@ -40,3 +40,15 @@
 ## 5. 合规边界（设计约束，非缺陷）
 
 - 预测不是诊断；需专业人员复核；合成数据不冒充真实；原始数据不随仓库分发。
+
+## 5. 大模型能力限制（如实）
+
+1. **LoRA 微调未超过基座**：0.5B 基座 + 96 条合成指令不足以改变数字推理能力（三线评测
+   基座与 LoRA 数字命中均为 0%，API 模型经"确定性计算+LLM 润色"架构为 100%）——有效实验结论；
+2. **量化未执行**：MPS 不支持 bitsandbytes 4bit；GGUF/llama.cpp 工具链未安装；
+   vLLM 未部署（见 docs/llm_inference.md）；
+3. **Langfuse 凭据未配置**：本地服务已部署（127.0.0.1:3010），当前使用本地 JSONL tracing
+   双通道；配置 AURADERM_LANGFUSE_PUBLIC_KEY/SECRET_KEY 后自动切换（代码已就绪）；
+4. **RAG 向量检索为 TF-IDF**：未使用 transformer embedding / cross-encoder reranker
+   （磁盘/内存约束，见 docs/rag_architecture.md 升级路线）；
+5. 微调与 RAG 训练/评测数据均为合成数据（synthetic=true），不代表真实业务效果。
