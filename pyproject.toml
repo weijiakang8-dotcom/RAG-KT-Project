@@ -59,12 +59,34 @@ dependencies = [
     "openpyxl>=3.1",
     "typer>=0.12",
     "python-multipart>=0.0.9",
+    "rank-bm25>=0.2",      # RAG BM25 检索（测试必需）
+    "langgraph>=0.2",       # Agent 编排（测试必需）
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",
+]
+# 大模型微调（Qwen LoRA；CI 不安装）
+finetune = [
+    "transformers>=4.40",
+    "peft>=0.10",
+    "datasets>=2.0",
+    "accelerate>=0.30",
+]
+# Apple Silicon 专属（MLX 4bit 量化/推理；CI 在 Linux 上不可安装）
+mlx = [
+    "mlx>=0.15",
+    "mlx-lm>=0.18",
+]
+# RAG 增强检索（bge embedding + reranker）
+rag-advanced = [
+    "sentence-transformers>=3.0",
+]
+# 可观测性（Langfuse SDK；未配置凭据时自动本地兜底）
+observability = [
+    "langfuse>=3.0",
 ]
 
 [project.scripts]
