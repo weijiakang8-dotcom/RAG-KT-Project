@@ -72,7 +72,7 @@ def build_knowledge_base(out_dir: Path | None = None) -> tuple[list[dict], dict]
     for term, explain in TERM_EXPLAIN.items():
         add(f"术语 {term}", explain, "metrics", "指标定义")
 
-    # 4) 平台文档（合规/模型卡/数据卡/限制/工作流）
+    # 4) 平台文档（合规/模型卡/数据卡/限制/工作流）——大小写不敏感查找（mac 与 Linux CI 一致）
     s = get_settings()
     docs_dir = Path(__file__).resolve().parents[3] / "docs"
     doc_map = {
@@ -81,11 +81,23 @@ def build_knowledge_base(out_dir: Path | None = None) -> tuple[list[dict], dict]
         "limitations.md": ("已知限制与未验证项", "平台限制"),
         "role_workflows.md": ("角色工作流", "使用说明"),
     }
+
+    def _find_doc(fname: str) -> Path | None:
+        candidates = [docs_dir / fname, s.root_dir / "docs" / fname]
+        for c in candidates:
+            if c.exists():
+                return c
+        # 大小写不敏感兜底（git 中可能存在 MODEL_CARD.md 等大写变体）
+        for d in {docs_dir, s.root_dir / "docs"}:
+            if d.exists():
+                for cand in d.iterdir():
+                    if cand.name.lower() == fname.lower():
+                        return cand
+        return None
+
     for fname, (title, type_) in doc_map.items():
-        p = docs_dir / fname
-        if not p.exists():
-            p = s.root_dir / "docs" / fname
-        if p.exists():
+        p = _find_doc(fname)
+        if p is not None:
             text = p.read_text(encoding="utf-8")
             # 模型卡：表格数值行生成结构化条目（跳过表头/分隔行）
             if fname == "model_card.md":

@@ -12,7 +12,7 @@
 ![Real Data](https://img.shields.io/badge/real%20data-DermaMNIST--C%202024-blue)
 ![Synthetic](https://img.shields.io/badge/demo%20data-synthetic%2C%20clearly%20marked-orange)
 
-> ⚠️ **医疗安全声明**：本平台是**医美机构内部的数据治理与业务辅助工具**，不是医疗诊断系统。预测输出不构成诊断或治疗建议，需专业人员复核；演示数据为合成数据（synthetic=true）。详见 [docs/compliance.md](docs/compliance.md)。
+> ⚠️ **医疗安全声明**：本平台是**医美机构内部的数据治理与业务辅助工具**，不是医疗诊断系统。预测输出不构成诊断或治疗建议，需专业人员复核；演示数据为合成数据（synthetic=true）。详见 [docs/COMPLIANCE.md](docs/COMPLIANCE.md)。
 
 ---
 
@@ -253,7 +253,7 @@ auraderm uploads          # 查看已接入数据
 7. 复现性：同配置 seed 42 重复运行结果完全一致（0.9497）。
 
 评估协议（3 seeds、bootstrap CI、校准、阈值业务分析、混淆矩阵、错误分析、Grad-CAM、
-Fitzpatrick 肤色分层公平性、跨域外部验证）详见 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) 与 [docs/model_card.md](docs/model_card.md)。
+Fitzpatrick 肤色分层公平性、跨域外部验证）详见 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) 与 [docs/MODEL_CARD.md](docs/MODEL_CARD.md)。
 
 > 诚实声明：28×28 输入分辨率与域差异（皮肤镜 vs 临床照片）会限制性能；外部验证可能显著低于训练分布内指标，
 > 这是模型适用边界的实证，不是缺陷包装。
@@ -434,8 +434,8 @@ docker compose up --build
 | [docs/api.md](docs/api.md) | API 文档（v2 端点） |
 | [docs/demo_runbook.md](docs/demo_runbook.md) | 演示运行手册 |
 | [docs/data_card.md](docs/data_card.md) | 数据卡（v2 汇总） |
-| [docs/model_card.md](docs/model_card.md) | 模型卡（v2 汇总 + 错误分析） |
-| [docs/compliance.md](docs/compliance.md) | 医疗安全与合规总纲 |
+| [docs/MODEL_CARD.md](docs/MODEL_CARD.md) | 模型卡（v2 汇总 + 错误分析） |
+| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | 医疗安全与合规总纲 |
 | [docs/llm_finetune.md](docs/llm_finetune.md) | LoRA 微调（指令数据/训练/复现） |
 | [docs/llm_evaluation.md](docs/llm_evaluation.md) | 领域评测（三线对比/评测驱动修复） |
 | [docs/rag_architecture.md](docs/rag_architecture.md) | RAG 架构与选型（BM25+向量+重排） |
